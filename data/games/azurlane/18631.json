@@ -1,0 +1,20 @@
+{
+  "bodyStatus": "pending",
+  "externalId": "18631",
+  "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+  "gameId": "azurlane",
+  "publishedAt": "2026-11-23T18:25:02+08:00",
+  "review": "ok",
+  "schemaVersion": 1,
+  "title": "2026维护公告（2026年11月24日10:00）",
+  "tries": 0,
+  "updatedAt": "2026-12-29T18:35:33.975+08:00",
+  "urls": {
+    "official": "https://www.biligame.com/detail/?id=97"
+  },
+  "validation": {
+    "issues": [],
+    "ok": false,
+    "refs": 0
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "body": {
+    "fetchedAt": "2026-12-29T18:35:33.975+08:00",
+    "sourceName": "manjuu 官方公告",
+    "sourceUrl": "https://l1-all-plat-server.manjuu.com/announce/html/cn/notice/1797231495006/920725774150012928_334eb836.html"
+  },
+  "bodyStatus": "ready",
+  "externalId": "920725774150012928",
+  "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+  "gameId": "azurpromilia",
+  "lastTryAt": "2026-12-29T18:35:33.975+08:00",
+  "publishedAt": "2026-12-14T15:00:00+08:00",
+  "review": "needsReview",
+  "schemaVersion": 1,
+  "title": "12月17日更新维护停机公告",
+  "tries": 1,
+  "updatedAt": "2026-12-29T18:35:33.975+08:00",
+  "urls": {
+    "bodySource": "https://l1-all-plat-server.manjuu.com/announce/html/cn/notice/1797231495006/920725774150012928_334eb836.html",
+    "official": "https://azurpromilia.manjuu.com/home/news/detail/920725774150012928"
+  },
+  "validation": {
+    "issues": [
+      {
+        "field": "provider",
+        "reason": "DeepSeek 公告表格结构不符"
+      }
+    ],
+    "ok": false,
+    "refs": 0
+  }
+}
