@@ -1,0 +1,70 @@
+{
+  "compensation": [
+    {
+      "name": "秘虹晶",
+      "qty": "*300"
+    }
+  ],
+  "highlights": [],
+  "events": [
+    {
+      "name": "胧月绮影"
+    }
+  ],
+  "balanceChanges": [],
+  "qol": [],
+  "fixes": [],
+  "unknowns": [
+    "维护时长",
+    "「胧月绮影」截止时间"
+  ],
+  "maintenance": {
+    "start": "12月17日 06:00",
+    "end": "12月17日 11:00",
+    "note": "维护时间可能延长"
+  },
+  "tldr": [
+    "12月17日 06:00 至 11:00 维护",
+    "维护补偿秘虹晶*300",
+    "全新五星角色「源千代（爆发·暗）」"
+  ],
+  "quotes": [
+    {
+      "field": "maintenance.start",
+      "quote": "12月17日 06:00（UTC+8） - 12月17日 11:00（UTC+8）"
+    },
+    {
+      "field": "maintenance.end",
+      "quote": "12月17日 06:00（UTC+8） - 12月17日 11:00（UTC+8）"
+    },
+    {
+      "field": "tldr[0]",
+      "quote": "12月17日 06:00（UTC+8） - 12月17日 11:00（UTC+8）"
+    },
+    {
+      "field": "maintenance.note",
+      "quote": "维护时间可能延长"
+    },
+    {
+      "field": "compensation[0].name",
+      "quote": "秘虹晶*300"
+    },
+    {
+      "field": "compensation[0].qty",
+      "quote": "秘虹晶*300"
+    },
+    {
+      "field": "tldr[1]",
+      "quote": "秘虹晶*300"
+    },
+    {
+      "field": "tldr[2]",
+      "quote": "五星角色「源千代（爆发·暗）」"
+    },
+    {
+      "field": "events[0].name",
+      "quote": "「胧月绮影」弦定观测"
+    }
+  ],
+  "confidence": "high"
+}

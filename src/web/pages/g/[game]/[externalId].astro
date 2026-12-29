@@ -1,0 +1,18 @@
+---
+import Detail from '../../../components/Detail.astro';
+import Layout from '../../../layouts/Layout.astro';
+import { readSite } from '../../../lib/data';
+import type { Entry } from '../../../lib/site';
+export function getStaticPaths() {
+  return readSite().entries.map(entry => ({
+    params:{game:entry.gameId,externalId:entry.externalId}, props:{entry},
+  }));
+}
+interface Props { entry:Entry }
+const site = readSite();
+const {entry} = Astro.props;
+---
+<Layout site={site} title={entry.title} current={entry.gameId}>
+  <a class="back" href={new URL(site.url).pathname}>← 返回速报列表</a>
+  <Detail entry={entry} />
+</Layout>

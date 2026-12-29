@@ -1,0 +1,50 @@
+{
+  "name": "game-update-report",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "20.x"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "pipeline": "tsx scripts/pipeline.ts",
+    "probe": "tsx scripts/probe.ts",
+    "extract:fixtures": "tsx scripts/extract-fixtures.ts",
+    "qqbot:whoami": "tsx scripts/qq.ts whoami",
+    "push:test": "tsx scripts/qq.ts test",
+    "push:qqbot": "tsx scripts/qq.ts record",
+    "dev": "tsx scripts/prepare-web.ts && astro dev",
+    "build": "tsx scripts/prepare-web.ts && astro build",
+    "postbuild": "tsx scripts/check-web.ts",
+    "preview": "astro preview",
+    "check:web": "astro check"
+  },
+  "dependencies": {
+    "astro": "^5.16.0",
+    "cheerio": "1.1.2",
+    "luxon": "^3.7.2",
+    "ws": "^8.18.3",
+    "zod": "^3.25.76",
+    "zod-to-json-schema": "3.25.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "@mswjs/interceptors": "^0.39.8",
+    "@types/luxon": "^3.7.1",
+    "@types/node": "^20.19.0",
+    "@types/ws": "^8.18.1",
+    "fast-xml-parser": "^5.12.2",
+    "fast-xml-validator": "^1.4.4",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.6",
+    "yaml": "2.9.1"
+  },
+  "overrides": {
+    "unifont": "0.7.4",
+    "@astrojs/language-server": "2.16.16"
+  }
+}

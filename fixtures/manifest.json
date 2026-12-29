@@ -1,0 +1,164 @@
+{
+  "files": [
+    {
+      "path": "azurlane/extracted-18756.json",
+      "sha256": "d7ae029dd4cf5c1ff07109c2240e3f04c0159c03c9e669e8c15c80e7334646f5",
+      "kind": "annotation",
+      "basedOn": "azurlane/wiki-18756.json"
+    },
+    {
+      "path": "azurlane/list.json",
+      "sha256": "6c597f838c8edadff160ae68be05f6eaa9a535cfe83759adee53ca57b9484a12",
+      "kind": "response",
+      "url": "https://api.biligame.com/news/list_by_game?gameBaseId=97&positionId=2&pageNum=1&pageSize=12",
+      "capturedAt": "2026-12-28T10:55:57+08:00",
+      "httpStatus": 200
+    },
+    {
+      "path": "azurlane/wiki-18756.json",
+      "sha256": "df787027740e8cf75f5319e157c2998d027272a87f6814a941181bd484f721b9",
+      "kind": "response",
+      "url": "https://wiki.biligame.com/blhx/api.php?action=parse&page=2026%E5%B9%B412%E6%9C%8824%E6%97%A510%3A00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA&prop=wikitext&format=json&formatversion=2",
+      "capturedAt": "2026-12-28T10:56:09+08:00",
+      "httpStatus": 200
+    },
+    {
+      "path": "azurlane/wiki-missingtitle.json",
+      "sha256": "4787956bc0e9a5a2aefcc73e81a0bfafe80ddaf60fe66f89353538689dde2a87",
+      "kind": "response",
+      "url": "https://wiki.biligame.com/blhx/api.php?action=parse&page=2026%E5%B9%B41%E6%9C%881%E6%97%A510%3A00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA&prop=wikitext&format=json&formatversion=2",
+      "capturedAt": "2026-12-28T10:56:12+08:00",
+      "httpStatus": 200
+    },
+    {
+      "path": "rocom/bilibili-articles.json",
+      "sha256": "a1e9e346b71f1cd210d5acbd4667e8ad800e0d1c42e987d9d3770e450da34e09",
+      "kind": "response",
+      "url": "https://api.bilibili.com/x/space/article?mid=626796832&pn=1&ps=30",
+      "capturedAt": "2026-12-28T10:55:58+08:00",
+      "httpStatus": 200
+    },
+    {
+      "path": "rocom/cv54413874.html",
+      "sha256": "22d3cea929af1cf7ed0a24c2ba0a4d814bd89305e4b5c0e4afb84fba724ad8ab",
+      "kind": "fragment",
+      "url": "https://www.bilibili.com/read/cv54413874",
+      "capturedAt": "2026-12-28T11:00:48+08:00",
+      "httpStatus": 200,
+      "selector": ".opus-module-content",
+      "note": "连接在正文之后中断。原样截取完整正文容器，已核对闭合标签、署名和后续版权栏的 cv54413874。整页未获取完整，不能对应官网 18985418。"
+    },
+    {
+      "path": "rocom/detail-18985418.js",
+      "sha256": "2e8bdc08e83817866d08297702592156578e06af61101c3d65f6cb7d3cb00cb9",
+      "kind": "response",
+      "url": "https://apps.game.qq.com/wmp/v3.1/public/searchNews.php?p0=467&source=web_pc&id=18985418",
+      "capturedAt": "2026-12-28T10:55:58+08:00",
+      "httpStatus": 200
+    },
+    {
+      "path": "rocom/extracted-cv54413874.json",
+      "sha256": "1ecd5cf364b38309b0edb78f181ef20bd92af1fb650625fb7570854ffdd02699",
+      "kind": "annotation",
+      "basedOn": "rocom/cv54413874.html"
+    },
+    {
+      "path": "rocom/list-page1.js",
+      "sha256": "7d935bdebe0e0824e5fdc5f8ab6bdbae08d09ad231914c570470109fca90270c",
+      "kind": "response",
+      "url": "https://apps.game.qq.com/wmp/v3.1/?p0=467&p1=searchNewsKeywordsList&page=1&pagesize=20&order=sIdxTime&r0=json&r1=NewsObj1&type=iTag&id=135110&source=web_pc",
+      "capturedAt": "2026-12-28T10:55:57+08:00",
+      "httpStatus": 200
+    },
+    {
+      "path": "rocom/list-page2.js",
+      "sha256": "1feae4b184884701b3e2e068ba45c024bc2896b864a3faef783ea13639e5c1a7",
+      "kind": "response",
+      "url": "https://apps.game.qq.com/wmp/v3.1/?p0=467&p1=searchNewsKeywordsList&page=2&pagesize=20&order=sIdxTime&r0=json&r1=NewsObj1&type=iTag&id=135110&source=web_pc",
+      "capturedAt": "2026-12-28T10:55:58+08:00",
+      "httpStatus": 200
+    },
+    {
+      "path": "azurpromilia/body-920725774150012928.html",
+      "sha256": "a9319034aabfff46f164c199d04a8404846faba3f42c7da186cc3fa7ddd46d22",
+      "kind": "response",
+      "url": "https://l1-all-plat-server.manjuu.com/announce/html/cn/notice/1797231495006/920725774150012928_334eb836.html",
+      "capturedAt": "2026-12-28T10:55:58+08:00",
+      "httpStatus": 200
+    },
+    {
+      "path": "azurpromilia/detail-920725774150012928.json",
+      "sha256": "1f220b4ae9ea9cad29a7926a910c416cbbe112bece927174d9449eccd2bc919b",
+      "kind": "response",
+      "url": "https://api-grp.manjuu.com/announce/web/announcement/getdetail?id=920725774150012928",
+      "capturedAt": "2026-12-28T10:55:57+08:00",
+      "httpStatus": 200
+    },
+    {
+      "path": "azurpromilia/extracted-920725774150012928.json",
+      "sha256": "c0d44fc85e866cdbcda5987961b8a046f40233e13e8dac0f42f88aeb02995d75",
+      "kind": "annotation",
+      "basedOn": "azurpromilia/body-920725774150012928.html"
+    },
+    {
+      "path": "azurpromilia/list-page1.json",
+      "sha256": "0506b3963cac23c35854ec2753c9da0cde5134bd764599603c6f8b29c43d14e2",
+      "kind": "response",
+      "url": "https://api-grp.manjuu.com/announce/web/announcement/pagelist?page=1&pageSize=10&type=notice",
+      "capturedAt": "2026-12-28T10:56:01+08:00",
+      "httpStatus": 200
+    },
+    {
+      "path": "azurpromilia/list-page2.json",
+      "sha256": "579b2c3ba6dd3fb1277298ad3c519dac04319fe5a5306ae9c9a0c64977d4a57a",
+      "kind": "response",
+      "url": "https://api-grp.manjuu.com/announce/web/announcement/pagelist?page=2&pageSize=10&type=notice",
+      "capturedAt": "2026-12-28T10:56:02+08:00",
+      "httpStatus": 200
+    },
+    {
+      "path": "azurpromilia/list-page3.json",
+      "sha256": "c511d078712a9b8a9515e03d44131ea5462d03837c501f3598e009381eecf1ef",
+      "kind": "response",
+      "url": "https://api-grp.manjuu.com/announce/web/announcement/pagelist?page=3&pageSize=10&type=notice",
+      "capturedAt": "2026-12-28T10:56:03+08:00",
+      "httpStatus": 200
+    },
+    {
+      "path": "azurpromilia/list-page4.json",
+      "sha256": "f5e1f30be160225d3776272a11ba3cdcbbaef31b632bfbd1928e4481d669d369",
+      "kind": "response",
+      "url": "https://api-grp.manjuu.com/announce/web/announcement/pagelist?page=4&pageSize=10&type=notice",
+      "capturedAt": "2026-12-28T10:56:05+08:00",
+      "httpStatus": 200
+    },
+    {
+      "path": "azurpromilia/list-pagesize20-error.json",
+      "sha256": "554e834213423547886a8d16c1df5564a40963e8cbfd390b73ad412f5d14218a",
+      "kind": "response",
+      "url": "https://api-grp.manjuu.com/announce/web/announcement/pagelist?page=1&pageSize=20&type=notice",
+      "capturedAt": "2026-12-28T10:56:06+08:00",
+      "httpStatus": 200
+    },
+    {
+      "path": "qqbot/send-errors.json",
+      "sha256": "40b4a4c84349bfc0b038dbf10d656075d97ae18b93f6fe75254aa0b983e5064e",
+      "kind": "mock"
+    },
+    {
+      "path": "qqbot/send-success.json",
+      "sha256": "2739a5d76996090ae78e18e096038702a3eac50c0db1bdca82b773305dc756cb",
+      "kind": "mock"
+    },
+    {
+      "path": "qqbot/token-errors.json",
+      "sha256": "80b2ca45a7b471253d26b53cc7cf1cd6bdcdb21a391104174effc331c6436e93",
+      "kind": "mock"
+    },
+    {
+      "path": "qqbot/token-success.json",
+      "sha256": "f919e5dad8c66e2370ab12c13ee961676902c6165aac04d798c2574aa516c692",
+      "kind": "mock"
+    }
+  ]
+}

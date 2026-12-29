@@ -1,0 +1,89 @@
+name: Poll announcements
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '仅演练，不发送 QQ 或提交 data'
+        required: true
+        type: boolean
+        default: true
+      game:
+        description: '选择公告源'
+        required: true
+        type: choice
+        default: all
+        options: [all, azurlane, rocom, azurpromilia]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: poll
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # 仓库未明确启用实跑时，手动和定时任务都只能演练。
+      DRY_RUN: ${{ vars.DRY_RUN == 'false' && (github.event_name == 'schedule' || !inputs.dry_run) && 'false' || 'true' }}
+      GAME: ${{ inputs.game || 'all' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Check push credentials before sending
+        if: env.DRY_RUN == 'false'
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: |
+          if [ -z "$PAT_TOKEN" ]; then
+            echo "::error::请先配置 PAT_TOKEN，无法保存去重状态"
+            exit 1
+          fi
+      - name: Run pipeline
+        id: pipeline
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || secrets.LLM_MODEL }}
+          QQBOT_APP_ID: ${{ secrets.QQBOT_APP_ID }}
+          QQBOT_CLIENT_SECRET: ${{ secrets.QQBOT_CLIENT_SECRET }}
+          QQBOT_TARGET_OPENID: ${{ secrets.QQBOT_TARGET_OPENID }}
+          QQBOT_TARGET_TYPE: ${{ vars.QQBOT_TARGET_TYPE || 'group' }}
+          QQBOT_SANDBOX: ${{ vars.QQBOT_SANDBOX || 'false' }}
+          PUSH_FOLLOWUP: ${{ vars.PUSH_FOLLOWUP || 'true' }}
+          PUSH_REMINDER: ${{ vars.PUSH_REMINDER || 'false' }}
+        run: npm run pipeline -- --live --game "$GAME"
+      # 局部失败同样要保存来源告警和已发送时间。保留 pipeline 的失败结论。
+      - name: Commit changed data with PAT
+        if: >-
+          ${{ !cancelled() && env.DRY_RUN == 'false' &&
+              (steps.pipeline.outcome == 'success' || steps.pipeline.outcome == 'failure') }}
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- data/
+          if git diff --cached --quiet -- data/; then
+            echo "data/ 没有变更"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: refresh game announcements' -- data/
+          git -c credential.helper= \
+            -c 'credential.helper=!f() { if [ "$1" = get ]; then printf "username=x-access-token\npassword=%s\n" "$PAT_TOKEN"; fi; }; f' \
+            push origin HEAD:main

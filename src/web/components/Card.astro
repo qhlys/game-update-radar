@@ -1,0 +1,23 @@
+---
+import type { Entry } from '../lib/site';
+import { notice } from '../lib/site';
+import Meta from './Meta.astro';
+import Chips from './Chips.astro';
+interface Props { entry:Entry; href:string }
+const {entry:e,href} = Astro.props;
+const tag = e.facts?.maintenance?.kind ?? (e.title.includes('维护') ? '维护公告' : '版本更新');
+---
+<article class="card" data-game={e.gameId} data-state={e.status}>
+  <Meta entry={e} />
+  <h2><a class="read" href={href}>{e.title}</a></h2>
+  <Chips entry={e} />
+  {e.facts ? <ul class="tldr">{e.facts.tldr.slice(0,3).map(line => <li>{line}</li>)}</ul>
+    : <p class="degraded-line">{notice[e.status]}</p>}
+  <div class="card-foot">
+    {e.facts && <span class="tag">{tag}</span>}
+    <span class="src">
+      <a href={e.official} rel="noopener noreferrer" target="_blank" aria-label={'查看原文，'+e.title}>原文 ↗</a>
+      {e.source && <span>{e.source.name}</span>}
+    </span>
+  </div>
+</article>

@@ -1,0 +1,50 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Card from '../components/Card.astro';
+import { readSite } from '../lib/data';
+import { pathFor } from '../lib/site';
+const site = readSite();
+const root = new URL(site.url).pathname;
+const hasErrors = Object.values(site.statuses).some(s => s?.status === 'shapeError');
+---
+<Layout site={site} home>
+  <section class="intro">
+    <h1>只写官方公告里有的，<span>每条结论都能回到原文。</span></h1>
+    <p>三款手游的版本更新、停机维护与补偿速报。{site.sample ? '当前展示真实公告的离线样本。' : '每 30 分钟检查一次。'}</p>
+  </section>
+  <section id="feed" aria-label="更新公告" aria-live="polite">
+    {site.entries.map(entry => <Card entry={entry} href={root+pathFor(entry)} />)}
+    <p id="empty" class="none" hidden={!!site.entries.length || hasErrors}>近期没有更新类公告。</p>
+  </section>
+<script is:inline>
+  (() => {
+    const nav = document.querySelector('.tabs');
+    const tabs = [...nav.querySelectorAll('[data-game]')];
+    const list = [...document.querySelectorAll('#feed .card')];
+    const warnings = [...document.querySelectorAll('[data-source]')];
+    function filter() {
+      const id = new URL(location.href).searchParams.get('game');
+      const active = tabs.some(tab => tab.dataset.game === id) ? id : 'all';
+      tabs.forEach(tab => {
+        const match = tab.dataset.game === active;
+        tab.classList.toggle('on',match);
+        if (match) tab.setAttribute('aria-current','page');
+        else tab.removeAttribute('aria-current');
+      });
+      list.forEach(card => { card.hidden = active !== 'all' && card.dataset.game !== active; });
+      warnings.forEach(box => { box.hidden = active !== 'all' && box.dataset.source !== active; });
+      document.getElementById('empty').hidden = [...list,...warnings].some(el => !el.hidden);
+    }
+    nav.addEventListener('click', event => {
+      const a = event.target.closest('a');
+      if (!a || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || location.protocol === 'file:') return;
+      event.preventDefault();
+      history.pushState({},'',a.href);
+      filter();
+      window.scrollTo(0,0);
+    });
+    window.addEventListener('popstate',filter);
+    filter();
+  })();
+</script>
+</Layout>

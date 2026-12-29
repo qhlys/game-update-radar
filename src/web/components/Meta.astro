@@ -1,0 +1,12 @@
+---
+import { games } from '../../config/games';
+import { formatTime, statusName, type Entry } from '../lib/site';
+interface Props { entry: Entry }
+const {entry} = Astro.props;
+const game = games[entry.gameId];
+---
+<div class="card-top">
+  <span class="pill" style={{color:game.color,background:game.tint}}><i></i>{game.name}</span>
+  <time class="pub" datetime={entry.publishedAt}>{formatTime(entry.publishedAt)} 发布</time>
+  <span class:list={['chip-status',entry.status]}><i></i>{statusName[entry.status]}{entry.status === 'checked' && ' · '+entry.refs+' 处引用'}</span>
+</div>

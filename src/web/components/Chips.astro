@@ -1,0 +1,17 @@
+---
+import { timeWindow, compensation, regionsLabel, type Entry } from '../lib/site';
+interface Props { entry: Entry; full?:boolean }
+const {entry,full} = Astro.props;
+const facts = entry.facts;
+const m = facts?.maintenance;
+const window = timeWindow(m?.start ?? entry.titleStart, m?.end);
+const rewards = facts ? compensation(facts) : [];
+const regions = full ? regionsLabel(m?.regions) : '';
+---
+{(window || m?.kind || rewards.length > 0 || regions) &&
+  <div class="card-meta">
+    {window && <span class="kv"><b>维护</b>{window}</span>}
+    {m?.kind && <span class="kv"><b>类型</b>{m.kind}</span>}
+    {rewards.length > 0 && <span class="kv"><b>补偿</b>{rewards.join(' · ')}</span>}
+    {regions && <span class="kv"><b>范围</b>{regions}</span>}
+  </div>}

@@ -1,0 +1,102 @@
+---
+import { timeWindow, formatTime, compensation, statusName, notice, regionsLabel, type Entry } from '../lib/site';
+import Meta from './Meta.astro';
+import Chips from './Chips.astro';
+
+interface Props { entry:Entry; anchor?:string }
+const {entry:e, anchor} = Astro.props;
+const f = e.facts;
+const m = f?.maintenance;
+const rewards = f ? compensation(f) : [];
+const fixes = f ? [...f.qol,...f.fixes] : [];
+const diff = e.diff;
+const changes = [
+  {title:'新增',style:'add',lines:diff?.added},
+  {title:'调整',style:'chg',lines:diff?.changed},
+  {title:'移除',style:'rm',lines:diff?.removed},
+];
+const missing = '官方未说明';
+---
+<article class="detail" data-state={e.status} id={anchor}>
+  <header class="d-head">
+    <Meta entry={e} />
+    <h1>{e.title}</h1>
+    <Chips entry={e} full />
+  </header>
+  {f ? <>
+    <section class="sec">
+      <h2>一句话总结</h2>
+      <ol class="sum">{f.tldr.map(t => <li>{t}</li>)}</ol>
+    </section>
+    <section class="sec">
+      <h2>原文依据</h2>
+      <blockquote class="quote">
+        {f.quotes.map(q => <p>{q.quote}</p>)}
+        <cite>— <a href={e.source?.url ?? e.official} rel="noopener noreferrer" target="_blank">{e.source?.name ?? '官方公告'} ↗</a></cite>
+      </blockquote>
+    </section>
+    <section class="sec">
+      <h2>维护时间与补偿</h2>
+      <div class="grid4">
+        <div class="cell"><span>开始</span><b>{m?.start ? formatTime(m.start) : missing}</b></div>
+        <div class="cell"><span>结束（预计）</span><b>{m?.end ? formatTime(m.end) : missing}</b></div>
+        <div class="cell"><span>时长</span><b>{m?.durationText ?? missing}</b></div>
+        <div class="cell"><span>{m?.regions?.length ? '维护范围' : '维护类型'}</span><b>{regionsLabel(m?.regions) || m?.kind || missing}</b></div>
+      </div>
+      {rewards.length ? <div class="comp">
+        {f.compensation.map((item,i) => <span class="comp-chip"><b>{rewards[i]}</b>{item.note && <em>{item.note}</em>}</span>)}
+      </div> : <p class="none">维护补偿：官方未说明</p>}
+      {m?.note && <p class="none extra">{m.note}</p>}
+    </section>
+    {f.highlights.length > 0 && <section class="sec">
+      <h2>重点内容</h2>
+      <div class="hl">{f.highlights.map(item => <div class="hl-item"><b>{item.title}</b><span>{item.detail}</span></div>)}</div>
+    </section>}
+    {(m?.start || m?.end || f.events.length > 0) && <section class="sec">
+      <h2>活动与时间线</h2>
+      <div class="tl">
+        {m?.start && <div class="tl-item"><time class="tl-date" datetime={m.start}>{formatTime(m.start)}</time>
+          <div class="tl-body"><span class="tl-tag">维护</span>维护开始</div></div>}
+        {m?.end && <div class="tl-item"><time class="tl-date" datetime={m.end}>{formatTime(m.end)}</time>
+          <div class="tl-body"><span class="tl-tag">维护</span>预计结束</div></div>}
+        {f.events.map(event => <div class="tl-item">
+          <span class="tl-date">{event.start ? formatTime(event.start) : event.end ? '至 '+formatTime(event.end) : '活动'}</span>
+          <div class="tl-body">{(event.start || event.end) && <span class="tl-tag">活动</span>}{event.name}
+            {event.start && event.end && <span class="tl-note">{timeWindow(event.start,event.end)}</span>}
+            {event.note && <span class="tl-note">{event.note}</span>}
+            {event.rewards && <span class="tl-note">奖励：{event.rewards}</span>}
+          </div>
+        </div>)}
+      </div>
+    </section>}
+    <section class="sec">
+      <h2>平衡改动</h2>
+      {f.balanceChanges.length ? <table class="bal">
+        <thead><tr><th>对象</th><th>调整前</th><th>调整后</th><th>说明</th></tr></thead>
+        <tbody>{f.balanceChanges.map(b => <tr><td>{b.target}</td><td>{b.before ?? '—'}</td><td class="after">{b.after ?? '—'}</td><td>{b.note ?? '—'}</td></tr>)}</tbody>
+      </table> : <p class="none">暂无已核对的平衡改动。</p>}
+    </section>
+    {fixes.length > 0 && <section class="sec">
+      <h2>优化与修复</h2>
+      <ul class="fixes">{fixes.map(text => <li>{text}</li>)}</ul>
+    </section>}
+    {f.unknowns.length > 0 && <section class="sec">
+      <h2>官方未说明</h2>
+      <div class="unknown"><ul>{f.unknowns.map(text => <li>{text}</li>)}</ul></div>
+    </section>}
+    {diff && <section class="sec">
+      <h2>与上一版对比</h2>
+      <div class="diff">{changes.map(c => <div class={'dcol '+c.style}><h3>{c.title}</h3>
+        <ul>{c.lines?.length ? c.lines.map(text => <li>{text}</li>) : <li class="none">无</li>}</ul>
+      </div>)}</div>
+    </section>}
+  </> : <div class="notice warn">
+    <b>{statusName[e.status]}</b><p>{notice[e.status]}</p>
+  </div>}
+  <footer class="source">
+    {e.source && <span>来源：{e.source.name}</span>}
+    {e.source && <a href={e.source.url} target="_blank" rel="noopener noreferrer">查看正文 ↗</a>}
+    <a href={e.official} target="_blank" rel="noopener noreferrer">官方公告页 ↗</a>
+    {e.source && <time datetime={e.source.fetchedAt}>抓取 {formatTime(e.source.fetchedAt)}</time>}
+  </footer>
+</article>

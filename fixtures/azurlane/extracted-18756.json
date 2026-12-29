@@ -1,0 +1,95 @@
+{
+  "compensation": [
+    {
+      "name": "石油",
+      "qty": "×2000"
+    },
+    {
+      "name": "物资",
+      "qty": "×4000"
+    }
+  ],
+  "highlights": [],
+  "events": [
+    {
+      "name": "铃音寄语"
+    },
+    {
+      "name": "港区时尚特刊：今天请坠入这场浪漫（下）"
+    },
+    {
+      "name": "冬日贺卡与心愿"
+    }
+  ],
+  "balanceChanges": [],
+  "qol": [],
+  "fixes": [],
+  "unknowns": [
+    "版本号"
+  ],
+  "maintenance": {
+    "start": "12月24日10:00",
+    "end": "16:00",
+    "durationText": "6小时"
+  },
+  "tldr": [
+    "12月24日10:00~16:00 改建，为期6小时",
+    "改建补偿石油×2000、物资×4000",
+    "约克城将于本次维护后入住「宿舍计划」"
+  ],
+  "quotes": [
+    {
+      "field": "maintenance.start",
+      "quote": "将于12月24日10:00~16:00对以下港区进行为期6小时的改造建设"
+    },
+    {
+      "field": "maintenance.end",
+      "quote": "将于12月24日10:00~16:00对以下港区进行为期6小时的改造建设"
+    },
+    {
+      "field": "maintenance.durationText",
+      "quote": "将于12月24日10:00~16:00对以下港区进行为期6小时的改造建设"
+    },
+    {
+      "field": "tldr[0]",
+      "quote": "将于12月24日10:00~16:00对以下港区进行为期6小时的改造建设"
+    },
+    {
+      "field": "compensation[0].name",
+      "quote": "『改建补偿』\n石油×2000、物资×4000"
+    },
+    {
+      "field": "compensation[0].qty",
+      "quote": "『改建补偿』\n石油×2000、物资×4000"
+    },
+    {
+      "field": "compensation[1].name",
+      "quote": "『改建补偿』\n石油×2000、物资×4000"
+    },
+    {
+      "field": "compensation[1].qty",
+      "quote": "『改建补偿』\n石油×2000、物资×4000"
+    },
+    {
+      "field": "tldr[1]",
+      "quote": "『改建补偿』\n石油×2000、物资×4000"
+    },
+    {
+      "field": "tldr[2]",
+      "quote": "「约克城」将于本次维护后入住「宿舍计划」"
+    },
+    {
+      "field": "events[0].name",
+      "quote": "铃音寄语"
+    },
+    {
+      "field": "events[1].name",
+      "quote": "港区时尚特刊：今天请坠入这场浪漫（下）"
+    },
+    {
+      "field": "events[2].name",
+      "quote": "开启限时活动「冬日贺卡与心愿」"
+    }
+  ],
+  "confidence": "high"
+}

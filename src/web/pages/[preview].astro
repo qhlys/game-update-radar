@@ -1,0 +1,31 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Detail from '../components/Detail.astro';
+import Card from '../components/Card.astro';
+import { readSite } from '../lib/data';
+import { titleTime, type Entry } from '../lib/site';
+export function getStaticPaths() {
+  return readSite().sample ? [{params:{preview:'states'}}] : [];
+}
+const site = readSite();
+const az = site.entries.find(e => e.gameId === 'azurlane')!;
+const {gameId,externalId,title,official,publishedAt} = az;
+const base = {gameId,externalId,title,official,publishedAt,titleStart:titleTime(title)};
+const degraded:Entry = {...base,status:'degraded'};
+const review:Entry = {...base,status:'needsReview'};
+const pending = site.entries.find(e => e.status === 'pending')!;
+site.entries = [pending,degraded,review];
+site.statuses.rocom!.status = 'shapeError';
+---
+<Layout site={site} title="异常状态示例" demo>
+  <section class="intro">
+    <h1>异常状态示例</h1>
+    <p>公告标题来自真实样本。抓取异常、超时和待核对均为模拟情形。</p>
+  </section>
+  <Card entry={pending} href="#pending"/>
+  <Card entry={degraded} href="#degraded"/>
+  <Card entry={review} href="#needsReview"/>
+  <Detail entry={pending} anchor="pending"/>
+  <Detail entry={degraded} anchor="degraded"/>
+  <Detail entry={review} anchor="needsReview"/>
+</Layout>

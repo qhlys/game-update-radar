@@ -1,0 +1,31 @@
+---
+import { games } from '../../config/games';
+import { previewMessage } from '../lib/preview';
+import type { Entry } from '../lib/site';
+interface Props { entries: Entry[] }
+const entries = Astro.props.entries.filter(e => e.status === 'checked' && e.facts).slice(0,3);
+---
+<dialog id="push" class="drawer" aria-labelledby="drawer-title">
+  <div class="drawer-head">
+    <h2 id="drawer-title">推送预览</h2>
+    <form method="dialog"><button class="btn" autofocus>关闭</button></form>
+  </div>
+  <p class="drawer-note">标题写明维护开始时间时，先发送简讯。正文核对通过后可补发摘要。QQ 消息仅含纯文本，不附链接。</p>
+  {entries.map(entry => <section class="msg">
+    <h3>QQ 官方机器人 · {games[entry.gameId].name} · 摘要</h3>
+    <pre>{previewMessage(entry)}</pre>
+  </section>)}
+  {!entries.length && <p class="none">目前没有已核对的公告可供预览。</p>}
+  <p class="drawer-note">这里只展示消息样式，不会发送消息。</p>
+</dialog>
+<script is:inline>
+  (() => {
+    const dialog = document.getElementById('push');
+    document.querySelectorAll('[data-open]').forEach(button => {
+      button.addEventListener('click', () => { dialog.showModal(); dialog.scrollTop = 0; });
+    });
+    dialog.addEventListener('click', event => {
+      if (event.clientX < dialog.getBoundingClientRect().left) dialog.close();
+    });
+  })();
+</script>

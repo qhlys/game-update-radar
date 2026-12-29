@@ -1,0 +1,106 @@
+---
+import { games, GameIdSchema, type GameId } from '../../config/games';
+import { formatTime, type Site } from '../lib/site';
+import Drawer from '../components/Drawer.astro';
+import '../styles/prototype.css';
+import '../styles/site.css';
+
+interface Props {
+  title?: string;
+  site: Site;
+  current?: GameId;
+  home?: boolean;
+  demo?: boolean;
+}
+const {title,site,current,home,demo} = Astro.props;
+const root = new URL(site.url).pathname;
+const ids = GameIdSchema.options;
+const states = Object.values(site.statuses).filter(s => s !== undefined);
+const last = states.map(s => s.checkedAt).sort().at(-1);
+const errors = ids.filter(id => site.statuses[id]?.status === 'shapeError');
+const summary = states.reduce((n,s) => n+s.requests,0);
+const name = '手游更新速报';
+const tabs = [
+  {id:'all',name:'全部',short:'全部'},
+  ...ids.map(id => ({id,...games[id]}))
+];
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f4f2ec" />
+  <meta name="description" content="查看碧蓝航线、洛克王国：世界和蓝色星原：旅谣的维护时间、补偿与版本更新原文依据。" />
+  {site.sample && <meta name="robots" content="noindex" />}
+  <link rel="alternate" type="application/rss+xml" title={name} href={root+'rss.xml'} />
+  <title>{title ? title+' · '+name : name}</title>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href={root}>
+        <span class="brand-mark" aria-hidden="true">速</span>
+        <span><b>{name}</b><small>{site.sample ? '离线样本预览' : '官方公告速览'}</small></span>
+      </a>
+      <nav class="tabs" aria-label="游戏筛选">
+        {tabs.map(tab => <a href={root+(tab.id === 'all' ? '' : '?game='+tab.id)}
+          class:list={['tab',{on:tab.id === (current ?? 'all')}]}
+          aria-current={tab.id === (current ?? 'all') ? 'page' : undefined}
+          aria-label={tab.name} data-game={tab.id}>
+          <span class="long">{tab.name}</span><span class="short">{tab.short}</span>
+        </a>)}
+      </nav>
+      <div class="top-actions">
+        <button class="btn" type="button" data-open aria-controls="push" aria-haspopup="dialog">推送预览</button>
+        <a class="btn dark" href={root+'rss.xml'}>RSS</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap layout">
+    <div class="primary">
+      {(home || demo) && errors.map(id =>
+        <div class="notice warn source-alert" role="status" data-source={id}>
+          <b>数据源待修复（{games[id].name}）</b>
+          <p>公告接口的结构已变化，最近一次抓取失败。已收录的公告仍可查看。</p>
+        </div>)}
+      <slot />
+    </div>
+    <aside class="side" aria-label="站点信息">
+      <section class="side-box">
+        <h2>抓取状态</h2>
+        {ids.map(id => {
+          const s = site.statuses[id];
+          const state = s?.status ?? 'unknown';
+          const label = {ok:'正常',shapeError:'待修复',unavailable:'暂不可用',unknown:'尚未抓取'}[state];
+          return <div class={'src-row '+state}><i></i>{games[id].name}<span>
+            {s && <time datetime={s.checkedAt}>{formatTime(s.checkedAt,'HH:mm')} </time>}{label}
+          </span></div>;
+        })}
+        {last && <p class="last">{site.sample ? '样本采集' : '最近一轮'} {formatTime(last)} · {summary} 次请求</p>}
+      </section>
+      <section class="side-box">
+        <h2>订阅与推送</h2>
+        <p><a href={root+'rss.xml'}>RSS 订阅</a>，收录最近 30 条公告。</p>
+        <p>QQ 官方机器人可向群聊或单聊发送纯文本速报，消息不含链接。</p>
+        <button class="btn" type="button" data-open aria-controls="push" aria-haspopup="dialog">查看推送消息样式</button>
+      </section>
+      <section class="side-box">
+        <h2>数据口径</h2>
+        <ul>
+          <li>每条结论附原文依据，数字可回查</li>
+          <li>官方未说明的字段不做推测</li>
+          <li>正文待同步时先展示标题与原文链接</li>
+          <li>同一公告修订不重复推送</li>
+        </ul>
+        {site.sample && <a class="sample-link" href={demo ? root : root+'states/'}>{demo ? '返回速报列表' : '查看异常状态示例'} <span aria-hidden="true">→</span></a>}
+      </section>
+    </aside>
+  </main>
+  <footer class="foot">
+    <div class="wrap"><span>{name} · {site.sample ? '真实公告离线样本' : '官方公告整理'} · 时间均为北京时间</span>
+      <span>数据来源：游戏官网、碧蓝航线 WIKI、B 站官方专栏</span></div>
+  </footer>
+  <Drawer entries={site.entries} />
+</body>
+</html>

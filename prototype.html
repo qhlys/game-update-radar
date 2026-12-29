@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手游更新速报 · 界面原型</title>
+<style>
+:root{
+  --bg:#f4f2ec; --surface:#fffefa; --ink:#1d1c19; --muted:#6e6a60; --soft:#3b3933;
+  --line:#e3dfd4; --line-strong:#c9c3b4;
+  --ok:#2c7a5b; --ok-bg:#e6f2ec; --warn:#96620f; --warn-bg:#f9efd9;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+.top{position:sticky;top:0;z-index:20;background:rgba(244,242,236,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-inner{display:flex;align-items:center;gap:20px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-mark{width:28px;height:28px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:600}
+.brand b{font-size:15px;font-weight:600;letter-spacing:.02em;display:block;line-height:1.2}
+.brand small{display:block;font-size:11px;color:var(--muted);line-height:1.2}
+.tabs{display:flex;gap:2px;margin-left:8px}
+.tab{border:0;background:none;color:var(--muted);padding:6px 12px;border-radius:8px;font-size:13px}
+.tab:hover{color:var(--ink);background:rgba(0,0,0,.04)}
+.tab.on{color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{font-size:13px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);padding:6px 12px;border-radius:8px}
+.btn:hover{border-color:var(--ink)}
+.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:36px;padding-top:26px;padding-bottom:60px;align-items:start}
+.intro{padding:2px 0 20px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.intro h1{font-size:25px;line-height:1.35;margin:0 0 8px;font-weight:600;letter-spacing:.01em}
+.intro p{margin:0;color:var(--muted);max-width:560px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:14px;cursor:pointer;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 9px 2px 8px;border-radius:999px;white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pub{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip-status{margin-left:auto;font-size:12px;display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.chip-status i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.chip-status.ok{color:var(--ok);background:var(--ok-bg)}
+.chip-status.pending{color:var(--warn);background:var(--warn-bg)}
+.card h2{font-size:19px;line-height:1.4;margin:0 0 10px;font-weight:600;letter-spacing:.01em}
+.card-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.kv{font-size:12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:2px 8px;border-radius:6px}
+.kv b{font-weight:500;color:var(--muted);margin-right:5px}
+.tldr{margin:0;padding:0;list-style:none}
+.tldr li{position:relative;padding-left:15px;color:var(--soft);margin-bottom:4px}
+.tldr li:before{content:"";position:absolute;left:2px;top:9px;width:4px;height:4px;border-radius:50%;background:var(--line-strong)}
+.degraded-line{margin:0;color:var(--muted);font-size:13px}
+.card-foot{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.tag{font-size:12px;color:var(--muted)}
+.card-foot .src{margin-left:auto;font-size:12px;color:var(--muted);display:flex;gap:12px;align-items:center}
+.card-foot a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+.card-foot a:hover{border-color:var(--ink)}
+
+.side{position:sticky;top:84px}
+.side-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px;margin-bottom:14px}
+.side-box h3{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.06em;margin:0 0 10px}
+.src-row{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px}
+.src-row i{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
+.src-row span{margin-left:auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.side-box p{margin:0 0 8px;font-size:12px;color:var(--muted);line-height:1.6}
+.side-box .btn{width:100%;text-align:center}
+.side-box ul{margin:0;padding:0;list-style:none}
+.side-box li{font-size:12px;color:var(--muted);line-height:1.7;padding-left:10px;position:relative}
+.side-box li:before{content:"";position:absolute;left:0;top:8px;width:4px;height:1px;background:var(--line-strong)}
+
+.detail{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px 28px 28px}
+.back{display:inline-block;font-size:13px;color:var(--muted);text-decoration:none;margin-bottom:18px}
+.back:hover{color:var(--ink)}
+.d-head{padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.d-head h1{font-size:24px;line-height:1.35;margin:2px 0 12px;font-weight:600;letter-spacing:.01em}
+.d-head .card-meta{margin-bottom:0}
+.sec{margin-bottom:26px}
+.sec h3{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.08em;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.sec h3:after{content:"";flex:1;height:1px;background:var(--line)}
+.sum{margin:0;padding:0;list-style:none;counter-reset:s}
+.sum li{counter-increment:s;position:relative;padding-left:34px;margin-bottom:8px;font-size:15px;line-height:1.6}
+.sum li:before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:3px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.quote{margin:0;padding:12px 16px;background:var(--bg);border-left:2px solid var(--line-strong);border-radius:0 8px 8px 0;font-size:14px;color:var(--soft)}
+.quote cite{display:block;margin-top:6px;font-style:normal;font-size:12px;color:var(--muted)}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.cell{background:var(--bg);border-radius:8px;padding:10px 12px}
+.cell span{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.cell b{font-weight:500;font-size:13px;font-variant-numeric:tabular-nums}
+.comp{display:flex;flex-wrap:wrap;gap:8px}
+.comp-chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--surface)}
+.comp-chip b{font-weight:500;font-variant-numeric:tabular-nums}
+.comp-chip em{font-style:normal;font-size:11px;color:var(--muted)}
+.none{color:var(--muted);font-size:13px}
+.hl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hl-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.hl-item b{display:block;font-weight:500;font-size:13px;margin-bottom:2px}
+.hl-item span{font-size:13px;color:var(--soft)}
+.tl{position:relative;padding-left:0}
+.tl-item{position:relative;padding:0 0 16px 128px;min-height:24px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item:before{content:"";position:absolute;left:108px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--surface);border:1.5px solid var(--ink);z-index:1}
+.tl-item:after{content:"";position:absolute;left:111px;top:14px;bottom:-2px;width:1px;background:var(--line)}
+.tl-item:last-child:after{display:none}
+.tl-date{position:absolute;left:0;top:0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;width:98px}
+.tl-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--bg);border:1px solid var(--line);color:var(--muted);margin-right:6px;white-space:nowrap}
+.tl-body{font-size:14px}
+.tl-note{display:block;font-size:12px;color:var(--muted)}
+table.bal{width:100%;border-collapse:collapse;font-size:13px}
+.bal th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:0 10px 8px 0;border-bottom:1px solid var(--line)}
+.bal td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.bal td.after{font-weight:500}
+.fixes{margin:0;padding:0;list-style:none}
+.fixes li{position:relative;padding-left:14px;margin-bottom:5px;font-size:14px;color:var(--soft)}
+.fixes li:before{content:"";position:absolute;left:2px;top:9px;width:4px;height:4px;border-radius:50%;background:var(--line-strong)}
+.unknown{border:1px dashed var(--line-strong);border-radius:10px;padding:12px 16px;background:var(--bg)}
+.unknown ul{margin:0;padding:0;list-style:none}
+.unknown li{font-size:13px;color:var(--soft);padding:2px 0 2px 14px;position:relative}
+.unknown li:before{content:"—";position:absolute;left:0;color:var(--muted)}
+.diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dcol{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.dcol h4{margin:0 0 6px;font-size:12px;font-weight:500}
+.dcol.add h4{color:var(--ok)}
+.dcol.chg h4{color:var(--warn)}
+.dcol.rm h4{color:var(--muted)}
+.dcol ul{margin:0;padding:0;list-style:none}
+.dcol li{font-size:13px;color:var(--soft);padding:2px 0 2px 12px;position:relative}
+.dcol li:before{content:"";position:absolute;left:0;top:10px;width:5px;height:1px;background:var(--line-strong)}
+.dcol li.none{color:var(--muted);padding-left:0}
+.dcol li.none:before{display:none}
+.source{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+.source a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+.source a:hover{border-color:var(--ink)}
+.notice{border-radius:10px;padding:14px 16px;margin-bottom:22px;font-size:13px}
+.notice.warn{background:var(--warn-bg);color:var(--warn)}
+.notice b{display:block;font-weight:500;margin-bottom:4px}
+.notice p{margin:0 0 4px;line-height:1.6}
+
+.mask{position:fixed;inset:0;background:rgba(20,18,14,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.mask.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,94vw);background:var(--surface);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .22s;z-index:40;padding:20px 22px 40px;overflow:auto}
+.drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.drawer-head b{font-size:16px;font-weight:600}
+.drawer-note{font-size:12px;color:var(--muted);margin:0 0 16px;line-height:1.6}
+.msg{border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.msg-ch{font-size:11px;color:var(--muted);padding:6px 12px;background:var(--bg);border-bottom:1px solid var(--line);letter-spacing:.03em}
+.msg pre{margin:0;padding:12px 14px;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13px;line-height:1.65;color:var(--soft)}
+.foot{border-top:1px solid var(--line);padding:18px 0 36px;font-size:12px;color:var(--muted)}
+.foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static}
+  .tabs{display:none}
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hl,.diff{grid-template-columns:1fr}
+  .detail{padding:20px 18px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="#/">
+      <span class="brand-mark">速</span>
+      <span><b>手游更新速报</b><small>原型 v1 · 示例数据</small></span>
+    </a>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="top-actions">
+      <button class="btn" onclick="openDrawer()">推送预览</button>
+      <button class="btn dark" onclick="alert('静态站提供 /rss.xml，可直接订阅')">RSS</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <div>
+    <section id="intro" class="intro">
+      <h1>只写官方公告里有的，每条结论都能回到原文。</h1>
+      <p>三款手游的版本更新、停机维护与补偿速报。公告发布后 30 分钟内入库，字段未写明的不做补全。</p>
+    </section>
+    <section id="listView"></section>
+    <section id="detailView" hidden></section>
+  </div>
+
+  <aside class="side">
+    <div class="side-box">
+      <h3>抓取状态</h3>
+      <div class="src-row"><i></i>碧蓝航线<span>09:30 正常</span></div>
+      <div class="src-row"><i></i>洛克王国：世界<span>09:30 正常</span></div>
+      <div class="src-row"><i></i>蓝色星原：旅谣<span>09:30 正常</span></div>
+      <p style="margin-top:8px">最近一轮 12-28 09:30 · 全管线 7 次请求</p>
+    </div>
+    <div class="side-box">
+      <h3>订阅与推送</h3>
+      <p>RSS：<code>/rss.xml</code>，任意阅读器可订。</p>
+      <p>企微 / 飞书 / 钉钉群机器人、Bark：配置一个 webhook 即可自动推送。</p>
+      <button class="btn" onclick="openDrawer()">查看推送消息样式</button>
+    </div>
+    <div class="side-box">
+      <h3>数据口径</h3>
+      <ul>
+        <li>每条结论附原文片段，数字可回查</li>
+        <li>官方未说明的字段显式标出，不补全</li>
+        <li>正文未就绪时先展示标题与原文链接</li>
+        <li>同一公告修订不重复推送</li>
+      </ul>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>手游更新速报 · 界面原型 v1（2026-12-28）· 页面内为示例数据，仅用于确认版式与字段</span>
+    <span>数据来源：官方公告 / 官方 WIKI / B 站官方专栏</span>
+  </div>
+</footer>
+
+<div class="mask" id="mask" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head"><b>推送预览</b><button class="btn" onclick="closeDrawer()">关闭</button></div>
+  <p class="drawer-note">触发时机：发现新公告后 5–30 分钟内推一条「简讯」；正文就绪后按配置补发一条摘要。同一版本只推一次。QQ 消息为纯文本、不含链接（群消息 URL 受限，站点靠 RSS 或收藏访问）。以下为「碧蓝航线 12/24 港区改建」的示例。</p>
+  <div class="msg">
+    <div class="msg-ch">QQ 官方机器人 · 群聊（纯文本，主渠道）</div>
+    <pre>【碧蓝航线】12/24 港区改建
+维护 12/24 10:00–16:00（6 小时）
+补偿 石油×2000 · 物资×4000
+1. 宿舍计划新增约克城
+2. 限时活动「冬日贺卡与心愿」开启
+3. 换装商店上新
+速报站已更新。</pre>
+  </div>
+  <div class="msg">
+    <div class="msg-ch">企业微信 · 群机器人（markdown，可选）</div>
+    <pre>**碧蓝航线 · 12/24 港区改建**
+&gt; 12/24 10:00–16:00（6 小时）
+&gt; 补偿：石油×2000 · 物资×4000
+
+1. 宿舍计划新增约克城
+2. 限时活动「冬日贺卡与心愿」开启
+3. 换装商店上新
+
+[查看速报与原文](https://your-site.pages.dev/azurlane/18756)</pre>
+  </div>
+  <div class="msg">
+    <div class="msg-ch">飞书 · 群机器人（text）</div>
+    <pre>【碧蓝航线】12/24 港区改建
+12/24 10:00–16:00，补偿 石油×2000 物资×4000
+① 宿舍计划新增约克城
+② 限时活动「冬日贺卡与心愿」开启
+③ 换装商店上新
+详情：https://your-site.pages.dev/azurlane/18756</pre>
+  </div>
+  <div class="msg">
+    <div class="msg-ch">Bark · iOS</div>
+    <pre>标题：碧蓝航线 12/24 港区改建
+正文：12/24 10:00–16:00，补偿 石油×2000 物资×4000；宿舍计划新增约克城
+点击打开速报页</pre>
+  </div>
+</aside>
+
+<script>
+const GAMES = {
+  azurlane:{name:'碧蓝航线',short:'碧蓝',color:'#2f62c9',tint:'#e9effb'},
+  rocom:{name:'洛克王国：世界',short:'洛克',color:'#6a4fd6',tint:'#eeeafb'},
+  azurpromilia:{name:'蓝色星原：旅谣',short:'蓝原',color:'#bf5a28',tint:'#faeee5'},
+};
+
+const DATA = [
+  {
+    id:'rocom-18985418', game:'rocom',
+    title:'S6赛季「共绘祈愿」版本更新公告',
+    published:'2026-12-24T19:00:00+08:00',
+    status:'ready', refs:9,
+    window:{start:'2026-12-31T00:00:00+08:00', end:'2026-12-31T10:00:00+08:00', label:'停机维护 · 赛季更替', duration:'10 小时'},
+    compensation:[],
+    quote:'S5赛季将于12月31日00:00结束，S6赛季「共绘祈愿」将于当日10:00正式开启。',
+    quoteFrom:'B 站官方专栏 cv54413874 · 赛季更替说明',
+    tldr:[
+      'S5 赛季 12/31 00:00 结束，S6「共绘祈愿」当日 10:00 开服',
+      '赛季代币按 1:4000 转化为洛克贝，未使用道具与通行证进度清空',
+      '新增 S6 通行证、祈愿池「共绘祈愿」与赛季精灵'
+    ],
+    highlights:[
+      {t:'赛季更替', d:'12/31 00:00–10:00 停机，S5 结算后继承部分数据'},
+      {t:'代币转化', d:'S5 赛季代币 → 洛克贝，比例 1:4000'},
+      {t:'下架提醒', d:'S5 通行证、赛季商店 12/31 00:00 下架'},
+      {t:'新增内容', d:'S6 通行证、祈愿池、赛季精灵'}
+    ],
+    timeline:[
+      {date:'12-31 00:00', label:'S5 赛季结束 · 停机开始', tag:'节点'},
+      {date:'12-31 00:00', label:'赛季更替维护', note:'至 10:00，共 10 小时', tag:'维护'},
+      {date:'12-31 10:00', label:'S6 开服 · 通行证与祈愿池开放', tag:'节点'},
+      {date:'01-01 04:00', label:'S6 首期活动开启', tag:'活动'}
+    ],
+    balance:[
+      {target:'精灵「焰尾狐」', before:'技能倍率 120%', after:'135%', note:'火系主输出'},
+      {target:'治疗类技能', before:'冷却 8 秒', after:'10 秒', note:'统一调整'}
+    ],
+    fixes:['修复赛季结算界面偶发卡顿','修复部分精灵图鉴计数异常'],
+    unknowns:['S6 赛季结束时间','维护补偿内容（本次公告未提及）'],
+    diff:{
+      added:['S6 赛季通行证','祈愿池「共绘祈愿」','赛季精灵三只'],
+      changed:['赛季代币转化比例 1:3500 → 1:4000'],
+      removed:['S5 赛季商店','S5 赛季通行证']
+    },
+    source:{name:'B 站官方专栏 cv54413874', url:'https://www.bilibili.com/read/cv54413874', officialUrl:'https://rocom.qq.com/main/sub/detail.html?newsid=18985418'}
+  },
+  {
+    id:'rocom-18985417', game:'rocom',
+    title:'《洛克王国：世界》12月24日停服维护公告',
+    published:'2026-12-23T20:01:00+08:00',
+    status:'pending',
+    pendingReason:'B 站专栏文本暂未匹配（类别一致 + 72 小时时间窗），下一轮自动重试；超 24 小时降级为仅标题与原文链接。',
+    window:{start:'2026-12-24T10:00:00+08:00', end:'2026-12-24T16:00:00+08:00', label:'停服维护', duration:'6 小时'},
+    compensation:[],
+    source:{name:'洛克王国官网公告', url:'https://rocom.qq.com/main/sub/detail.html?newsid=18985417', officialUrl:''}
+  },
+  {
+    id:'azurlane-18756', game:'azurlane',
+    title:'2026维护公告（2026年12月24日10:00）',
+    published:'2026-12-22T19:44:54+08:00',
+    status:'ready', refs:11,
+    window:{start:'2026-12-24T10:00:00+08:00', end:'2026-12-24T16:00:00+08:00', label:'港区改建 · 停机维护', duration:'6 小时', regions:'安卓 / iOS / HarmonyOS NEXT'},
+    compensation:[{name:'石油',qty:'×2000'},{name:'物资',qty:'×4000'},{name:'钻石',qty:'×200',note:'强制更新补偿'}],
+    quote:'将于12月24日10:00~16:00对全港区进行改建，为期6小时。',
+    quoteFrom:'碧蓝航线 WIKI · 2026年12月24日10:00港区改建',
+    tldr:[
+      '12/24 10:00–16:00 全港区停机改建，为期 6 小时',
+      '补偿石油×2000、物资×4000；强制更新另补钻石×200',
+      '「宿舍计划」新增约克城，限时活动「冬日贺卡与心愿」开启'
+    ],
+    highlights:[
+      {t:'宿舍计划', d:'新增角色约克城，同步开放专属家具'},
+      {t:'限时活动', d:'「冬日贺卡与心愿」开启，兑换商店同步上架'},
+      {t:'换装商店', d:'冬季主题换装上新'},
+      {t:'系统', d:'需强制更新客户端'}
+    ],
+    timeline:[
+      {date:'12-24 10:00', label:'全港区停机改建开始', tag:'维护'},
+      {date:'12-24 16:00', label:'开服（预计）', tag:'节点'},
+      {date:'12-24 维护后', label:'限时活动「冬日贺卡与心愿」', note:'至 01-07 23:59', tag:'活动'},
+      {date:'12-24 维护后', label:'换装商店上新', note:'至 12-31 23:59', tag:'活动'}
+    ],
+    balance:[],
+    fixes:['修复「宿舍计划」部分家具摆放后无法保存的问题','修复编队界面角色立绘偶发错位','优化大型作战编队加载速度'],
+    unknowns:['限时活动具体奖励清单未在正文列出'],
+    diff:{
+      added:['宿舍计划新增约克城','限时活动「冬日贺卡与心愿」'],
+      changed:['强制更新补偿 钻石×150 → 钻石×200'],
+      removed:['上期活动「雪境奇遇」结束']
+    },
+    source:{name:'碧蓝航线 WIKI（碧蓝海事局）', url:'https://wiki.biligame.com/blhx/2026年12月24日10:00港区改建', officialUrl:'https://www.biligame.com/detail/?id=97'}
+  },
+  {
+    id:'azurpromilia-920725774150012928', game:'azurpromilia',
+    title:'12月17日更新维护停机公告',
+    published:'2026-12-14T15:00:00+08:00',
+    status:'ready', refs:8,
+    window:{start:'2026-12-17T06:00:00+08:00', end:'2026-12-17T11:00:00+08:00', label:'版本更新维护 · 停机', duration:'5 小时'},
+    compensation:[{name:'秘虹晶',qty:'×300'},{name:'旅伴邀约·星辉',qty:'×1'}],
+    quote:'《蓝色星原：旅谣》预计将于2026年12月17日 06:00（UTC+8）进行版本更新维护。',
+    quoteFrom:'manjuu 公告正文 · 12月17日更新维护停机公告',
+    tldr:[
+      '12/17 06:00–11:00 停机更新，补偿秘虹晶×300、旅伴邀约·星辉×1',
+      '新五星角色「源千代（爆发·暗）」及限定观测开启',
+      '限定观测「胧月绮影」截止 2027-01-05 03:59'
+    ],
+    highlights:[
+      {t:'新角色', d:'五星角色「源千代（爆发·暗）」'},
+      {t:'限定观测', d:'「胧月绮影」同步开启'},
+      {t:'补偿发放', d:'维护结束后通过邮件发放，有效期 30 天'}
+    ],
+    timeline:[
+      {date:'12-17 06:00', label:'停机更新开始', tag:'维护'},
+      {date:'12-17 11:00', label:'开服（预计）', tag:'节点'},
+      {date:'12-17 维护后', label:'限定观测「胧月绮影」', note:'至 01-05 03:59', tag:'活动'}
+    ],
+    balance:[
+      {target:'灵子「焰羽」', before:'灼烧持续 6 秒', after:'8 秒', note:'体验调整'}
+    ],
+    fixes:['修复部分关卡结算界面显示异常','修复特定机型闪退问题'],
+    unknowns:['新灵子获取方式（本次公告未说明）'],
+    diff:{
+      added:['新角色源千代','限定观测「胧月绮影」'],
+      changed:[],
+      removed:['上期限定观测「一刃入鞘」']
+    },
+    source:{name:'manjuu 官方公告', url:'https://azurpromilia.manjuu.com/home/news/detail/920725774150012928', officialUrl:''}
+  },
+  {
+    id:'azurlane-18740', game:'azurlane',
+    title:'2026维护公告（2026年12月16日10:00）',
+    published:'2026-12-14T19:00:00+08:00',
+    status:'ready', refs:7,
+    window:{start:'2026-12-16T10:00:00+08:00', end:'2026-12-16T16:00:00+08:00', label:'港区改建 · 停机维护', duration:'6 小时', regions:'安卓 / iOS / HarmonyOS NEXT'},
+    compensation:[{name:'石油',qty:'×2000'},{name:'物资',qty:'×4000'}],
+    quote:'将于12月16日10:00~16:00对全港区进行改建，为期6小时。',
+    quoteFrom:'碧蓝航线 WIKI · 2026年12月16日10:00港区改建',
+    tldr:[
+      '12/16 10:00–16:00 港区改建，补偿石油×2000、物资×4000',
+      '大型作战新赛季开启，赛季商店同步更新',
+      '上期主题换装限时复刻'
+    ],
+    highlights:[
+      {t:'大型作战', d:'新赛季开启，赛季商店同步更新'},
+      {t:'换装复刻', d:'上期主题换装限时返场'}
+    ],
+    timeline:[
+      {date:'12-16 10:00', label:'港区改建开始', tag:'维护'},
+      {date:'12-16 16:00', label:'开服（预计）', tag:'节点'}
+    ],
+    balance:[],
+    fixes:['修复大型作战部分关卡进度未记录的问题'],
+    unknowns:['大型作战新赛季结束时间'],
+    diff:{added:['大型作战新赛季'], changed:[], removed:['上期大型作战赛季']},
+    source:{name:'碧蓝航线 WIKI（碧蓝海事局）', url:'https://wiki.biligame.com/blhx/2026年12月16日10:00港区改建', officialUrl:'https://www.biligame.com/detail/?id=97'}
+  }
+];
+
+const state = { filter:'all', id:null };
+const TZ = 8*3600*1000;
+function P(iso){
+  const d = new Date(new Date(iso).getTime()+TZ);
+  return { y:d.getUTCFullYear(), m:String(d.getUTCMonth()+1).padStart(2,'0'), d:String(d.getUTCDate()).padStart(2,'0'), hh:String(d.getUTCHours()).padStart(2,'0'), mm:String(d.getUTCMinutes()).padStart(2,'0') };
+}
+function fmtMD(iso){ const p=P(iso); return p.m+'-'+p.d; }
+function fmtHM(iso){ const p=P(iso); return p.hh+':'+p.mm; }
+function fmtMDHM(iso){ return fmtMD(iso)+' '+fmtHM(iso); }
+function fmtWin(w){
+  if(!w) return '';
+  if(!w.end) return fmtMDHM(w.start)+' 起';
+  if(fmtMD(w.start)===fmtMD(w.end)) return fmtMD(w.start)+' '+fmtHM(w.start)+'–'+fmtHM(w.end);
+  return fmtMDHM(w.start)+' – '+fmtMDHM(w.end);
+}
+function pill(game){
+  const g = GAMES[game];
+  return `<span class="pill" style="color:${g.color};background:${g.tint}"><i></i>${g.name}</span>`;
+}
+function statusChip(it){
+  return it.status==='ready'
+    ? `<span class="chip-status ok"><i></i>已核对 · ${it.refs} 处引用</span>`
+    : `<span class="chip-status pending"><i></i>正文待同步</span>`;
+}
+function chipsOf(it, full){
+  const chips=[];
+  if(it.window) chips.push(`<span class="kv"><b>维护</b>${fmtWin(it.window)}</span>`);
+  if(it.window && it.window.label) chips.push(`<span class="kv"><b>类型</b>${it.window.label}</span>`);
+  if(it.compensation && it.compensation.length) chips.push(`<span class="kv"><b>补偿</b>${it.compensation.map(c=>c.name+c.qty).join(' · ')}</span>`);
+  if(full && it.window && it.window.regions) chips.push(`<span class="kv"><b>港区</b>${it.window.regions}</span>`);
+  return chips.join('');
+}
+
+function renderTabs(){
+  const tabs=[['all','全部'],['azurlane','碧蓝航线'],['rocom','洛克王国：世界'],['azurpromilia','蓝色星原：旅谣']];
+  document.getElementById('tabs').innerHTML = tabs.map(([k,v])=>`<button class="tab ${state.filter===k?'on':''}" onclick="setFilter('${k}')">${v}</button>`).join('');
+}
+function setFilter(k){ state.filter=k; renderTabs(); renderList(); }
+
+function cardHTML(it){
+  const g=GAMES[it.game];
+  const tldr=(it.tldr||[]).map(t=>`<li>${t}</li>`).join('');
+  const body=tldr?`<ul class="tldr">${tldr}</ul>`:`<p class="degraded-line">${it.pendingReason||'正文暂未同步，仅展示标题与原文链接。'}</p>`;
+  const kind = it.game==='rocom'?'赛季更新':(it.game==='azurlane'?'港区改建':'版本更新');
+  return `<article class="card" onclick="openDetail('${it.id}')">
+    <div class="card-top">${pill(it.game)}<span class="pub">${fmtMDHM(it.published)} 发布</span>${statusChip(it)}</div>
+    <h2>${it.title}</h2>
+    <div class="card-meta">${chipsOf(it,false)}</div>
+    ${body}
+    <div class="card-foot"><span class="tag">${kind}</span><span class="src"><a href="${it.source.officialUrl||it.source.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">原文 ↗</a><span>${it.source.name}</span></span></div>
+  </article>`;
+}
+function renderList(){
+  const list=DATA.filter(it=>state.filter==='all'||it.game===state.filter);
+  document.getElementById('listView').innerHTML = list.length
+    ? list.map(cardHTML).join('')
+    : `<div class="card"><p class="degraded-line">该游戏近期没有更新类公告。</p></div>`;
+}
+
+function sourceBlock(it){
+  return `<div class="source">
+    <span>来源：${it.source.name}</span>
+    <a href="${it.source.url}" target="_blank" rel="noopener">查看正文 ↗</a>
+    ${it.source.officialUrl?`<a href="${it.source.officialUrl}" target="_blank" rel="noopener">官方公告页 ↗</a>`:''}
+    <span>抓取 12-28 09:30</span>
+  </div>`;
+}
+function detailHTML(it){
+  const g=GAMES[it.game];
+  let body='';
+  if(it.status!=='ready'){
+    body = `<div class="notice warn"><b>正文待同步</b><p>${it.pendingReason||''}</p><p>页面先展示标题、维护时间与原文链接；正文就绪后自动补全，不推送未核对内容。</p></div>` + sourceBlock(it);
+  } else {
+    const comp = (it.compensation&&it.compensation.length)
+      ? it.compensation.map(c=>`<span class="comp-chip">${c.name}<b>${c.qty}</b>${c.note?`<em>${c.note}</em>`:''}</span>`).join('')
+      : `<span class="none">官方未说明（不补全）</span>`;
+    const hl = (it.highlights&&it.highlights.length)
+      ? `<section class="sec"><h3>重点内容</h3><div class="hl">${it.highlights.map(h=>`<div class="hl-item"><b>${h.t}</b><span>${h.d}</span></div>`).join('')}</div></section>` : '';
+    const tl = (it.timeline&&it.timeline.length)
+      ? `<section class="sec"><h3>活动与时间线</h3><div class="tl">${it.timeline.map(t=>`<div class="tl-item"><span class="tl-date">${t.date}</span><span class="tl-tag">${t.tag}</span><span class="tl-body">${t.label}${t.note?`<span class="tl-note">${t.note}</span>`:''}</span></div>`).join('')}</div></section>` : '';
+    const bal = !it.balance ? '' : (it.balance.length
+      ? `<section class="sec"><h3>平衡改动</h3><table class="bal"><thead><tr><th style="width:26%">对象</th><th style="width:22%">调整前</th><th style="width:22%">调整后</th><th>说明</th></tr></thead><tbody>${it.balance.map(b=>`<tr><td>${b.target}</td><td>${b.before}</td><td class="after">${b.after}</td><td>${b.note||''}</td></tr>`).join('')}</tbody></table></section>`
+      : `<section class="sec"><h3>平衡改动</h3><p class="none">本次公告未涉及平衡调整。</p></section>`);
+    const fixes = (it.fixes&&it.fixes.length)
+      ? `<section class="sec"><h3>优化与修复</h3><ul class="fixes">${it.fixes.map(f=>`<li>${f}</li>`).join('')}</ul></section>` : '';
+    const unk = (it.unknowns&&it.unknowns.length)
+      ? `<section class="sec"><h3>官方未说明</h3><div class="unknown"><ul>${it.unknowns.map(u=>`<li>${u}</li>`).join('')}</ul></div></section>` : '';
+    let diff='';
+    if(it.diff){
+      const col=(t,arr,cls)=>`<div class="dcol ${cls}"><h4>${t}</h4><ul>${arr.length?arr.map(x=>`<li>${x}</li>`).join(''):'<li class="none">无</li>'}</ul></div>`;
+      diff = `<section class="sec"><h3>与上一版对比</h3><div class="diff">${col('新增',it.diff.added,'add')}${col('调整',it.diff.changed,'chg')}${col('移除',it.diff.removed,'rm')}</div></section>`;
+    }
+    body = `
+      <section class="sec"><h3>一句话总结</h3><ol class="sum">${it.tldr.map(t=>`<li>${t}</li>`).join('')}</ol></section>
+      <section class="sec"><h3>原文依据</h3><blockquote class="quote">${it.quote}<cite>— ${it.quoteFrom}</cite></blockquote></section>
+      <section class="sec"><h3>维护时间与补偿</h3>
+        <div class="grid4">
+          <div class="cell"><span>开始</span><b>${fmtMDHM(it.window.start)}</b></div>
+          <div class="cell"><span>结束（预计）</span><b>${it.window.end?fmtMDHM(it.window.end):'官方未说明'}</b></div>
+          <div class="cell"><span>时长</span><b>${it.window.duration||'—'}</b></div>
+          <div class="cell"><span>${it.window.regions?'涉及港区':'维护类型'}</span><b>${it.window.regions||it.window.label}</b></div>
+        </div>
+        <div class="comp">${comp}</div>
+      </section>
+      ${hl}${tl}${bal}${fixes}${unk}${diff}
+      ${sourceBlock(it)}
+    `;
+  }
+  return `<a class="back" href="#/">← 返回速报列表</a>
+    <header class="d-head">
+      <div class="card-top">${pill(it.game)}<span class="pub">${fmtMDHM(it.published)} 发布</span>${statusChip(it)}</div>
+      <h1>${it.title}</h1>
+      <div class="card-meta">${chipsOf(it,true)}</div>
+    </header>${body}`;
+}
+function renderDetail(){
+  const el=document.getElementById('detailView');
+  const it=DATA.find(x=>x.id===state.id);
+  if(!it){ el.hidden=true; return; }
+  el.hidden=false;
+  el.innerHTML=`<div class="detail">${detailHTML(it)}</div>`;
+}
+function openDetail(id){ location.hash='#/item/'+encodeURIComponent(id); }
+function render(){
+  const m=location.hash.match(/^#\/item\/(.+)$/);
+  state.id=m?decodeURIComponent(m[1]):null;
+  const has=!!state.id;
+  document.getElementById('intro').hidden=has;
+  document.getElementById('listView').hidden=has;
+  renderDetail();
+  if(has) window.scrollTo(0,0);
+}
+function openDrawer(){ document.getElementById('drawer').classList.add('open'); document.getElementById('mask').classList.add('open'); }
+function closeDrawer(){ document.getElementById('drawer').classList.remove('open'); document.getElementById('mask').classList.remove('open'); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeDrawer(); });
+window.addEventListener('hashchange',render);
+renderTabs();
+render();
+</script>
+</body>
+</html>
