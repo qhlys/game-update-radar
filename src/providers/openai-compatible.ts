@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Config } from '../config/env';
 import { extractionPrompt, responseFormat } from './prompt';
+import { deepSeekOptions, deepSeekPrompt, readDeepSeek } from './deepseek';
 import type { ExtractionProvider } from './types';
 
 const envelope = z.object({
@@ -15,27 +16,32 @@ export function createCompatibleProvider(
   fetcher: typeof fetch = globalThis.fetch,
 ): ExtractionProvider {
   const { LLM_API_KEY: key, LLM_MODEL: model, LLM_BASE_URL: base } = config;
+  const deepSeek = !!base && URL.canParse(base) && new URL(base).origin === 'https://api.deepseek.com';
   return {
-    name: 'openai-compatible',
+    name: deepSeek ? 'deepseek' : 'openai-compatible',
     async extract({ markdown }) {
       if (!key || !model || !base) throw new Error('缺少模型配置');
       const url = new URL(base);
       if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
         throw new Error('模型地址必须是无凭证和查询参数的 HTTPS 基址');
       }
-      url.pathname = url.pathname.replace(/\/+$/, '') + '/chat/completions';
+      const path = url.pathname.replace(/\/+$/, '');
+      if (deepSeek && !['', '/v1', '/beta'].includes(path)) throw new Error('DeepSeek 接口基址路径无效');
+      url.pathname = (deepSeek ? '/beta' : path) + '/chat/completions';
       const response = await fetcher(url.toString(), {
         method: 'POST', redirect: 'error', signal: AbortSignal.timeout(60_000),
         headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model, temperature: 0, response_format: responseFormat,
+          model, temperature: 0,
+          ...(deepSeek ? deepSeekOptions : {response_format:responseFormat}),
           messages: [
-            { role: 'system', content: extractionPrompt },
+            { role: 'system', content: deepSeek ? deepSeekPrompt : extractionPrompt },
             { role: 'user', content: JSON.stringify({ markdown }) },
           ],
         }),
       });
       if (!response.ok) throw new Error('模型请求失败 HTTP ' + response.status);
+      if (deepSeek) return readDeepSeek(await response.json());
       const result = envelope.safeParse(await response.json());
       if (!result.success) throw new Error('模型响应缺失、被拒绝或未完成');
       // 仅还原对象上的可空字段，数组中非法的 null 留给本地 schema 拒绝。

@@ -1,0 +1,100 @@
+import { expect, it } from 'vitest';
+import { runFixtures } from '../../scripts/fixture-run';
+import sample from '../../fixtures/azurlane/extracted-18756.json';
+import { loadEnv } from '../../src/config/env';
+import { extractAndValidate, extractUpdate } from '../../src/pipeline/extract';
+import { createExtractionProvider } from '../../src/providers';
+import { canPushDigest } from '../../src/push/policy';
+import { example, raw } from '../helpers/extraction';
+import { mockFetch } from '../helpers/mock-fetch';
+
+const config = loadEnv({
+  LLM_API_KEY:'fake-test-only', LLM_BASE_URL:'https://api.deepseek.com', LLM_MODEL:'deepseek-flash',
+});
+const call = (data:unknown) => ({type:'function',function:{name:'game_update',arguments:JSON.stringify(data)}});
+const reply = (calls:unknown[],finish_reason='tool_calls') => Response.json({
+  choices:[{finish_reason,message:{content:null,tool_calls:calls}}],
+});
+const empty = {kind:'',note:'',durationText:'',regions:[],start:'',end:''};
+function table() {
+  const {data} = example();
+  return {...data,version:'',maintenance:{...empty,...data.maintenance},
+    compensation:data.compensation.map(item=>({...item,note:''}))};
+}
+
+it('真实公告 18756 的人工标注模拟严格填表响应，保留 13 项证据与上海时间',async()=>{
+  const {azurlane} = await runFixtures();
+  const fetch = mockFetch(reply([call({...sample,version:'',
+    maintenance:{...empty,...sample.maintenance},
+    compensation:sample.compensation.map(item=>({...item,note:''})),
+    events:sample.events.map(event=>({...event,start:'',end:'',rewards:'',note:''})),
+  })]));
+  const provider = createExtractionProvider(config,fetch);
+  const markdown = azurlane.body!.markdown!;
+  const result = await extractAndValidate({...azurlane,markdown},provider);
+  expect(result.validation).toEqual({ok:true,issues:[],refs:13});
+  expect(result.extracted?.maintenance?.end).toBe('2026-12-24T16:00:00+08:00');
+  expect(result.extracted?.unknowns).toContain('版本号');
+  expect(fetch).toHaveBeenCalledTimes(1);
+  const [url,init] = fetch.mock.calls[0]!;
+  expect(url).toBe('https://api.deepseek.com/beta/chat/completions');
+  expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer fake-test-only');
+  expect(init?.body).not.toContain('fake-test-only');
+  const body = JSON.parse(String(init?.body));
+  expect(body).toMatchObject({model:'deepseek-flash',temperature:0,thinking:{type:'disabled'},
+    tool_choice:{type:'function',function:{name:'game_update'}}});
+  expect(body.response_format).toBeUndefined();
+  expect(body.tools).toHaveLength(1);
+  expect(body.tools[0].function).toMatchObject({name:'game_update',strict:true});
+  expect(JSON.parse(body.messages[1].content)).toEqual({markdown});
+  expect(body.messages[0].content).toContain('空字符串');
+  const schema = body.tools[0].function.parameters;
+  expect(JSON.stringify(schema)).not.toMatch(/minItems|maxItems|minLength|maxLength|"null"|\$ref/);
+  for (const item of [schema,schema.properties.maintenance,schema.properties.quotes.items,
+    schema.properties.compensation.items,schema.properties.events.items,schema.properties.balanceChanges.items]) {
+    expect(item.additionalProperties).toBe(false);
+    expect(item.required.sort()).toEqual(Object.keys(item.properties).sort());
+  }
+});
+
+it('版本和维护信息缺失进入 unknowns，允许直接配置 beta 基址',async()=>{
+  const {input} = example();
+  const data = table();
+  const fetch = mockFetch(reply([call({...data,maintenance:empty,
+    quotes:data.quotes.filter(q=>!q.field.startsWith('maintenance.'))})]));
+  const provider = createExtractionProvider({...config,LLM_BASE_URL:'https://api.deepseek.com/beta/'},fetch);
+  const result = await extractAndValidate(input,provider);
+  expect(result.review).toBe('ok');
+  expect(result.extracted?.maintenance).toBeUndefined();
+  expect(result.extracted?.unknowns).toContain('维护开始时间');
+  expect(fetch.mock.calls[0]![0]).toBe('https://api.deepseek.com/beta/chat/completions');
+});
+
+it('DeepSeek 伪造数量、低置信、缺失引用、条数不合规、多个调用与异常响应均禁止推送',async()=>{
+  const data = table();
+  const {body} = example();
+  for (const response of [
+    reply([call({...data,compensation:[{name:'石油',qty:'×9999',note:''}]})]),
+    reply([call({...data,confidence:'low'})]), reply([call({...data,quotes:[]})]),
+    reply([call({...data,tldr:data.tldr.slice(0,2),quotes:data.quotes.filter(q=>q.field!=='tldr[2]')})]),
+    reply([call(data),call(data)]),reply([call(data)],'length'),
+    reply([{type:'function',function:{name:'other',arguments:JSON.stringify(data)}}]),
+    reply([call({...data,version:null})]), reply([call({...data,extra:'unknown'})]),
+    new Response('error',{status:402}),
+  ]) {
+    const fetch = mockFetch(response);
+    const record = await extractUpdate(raw,body,{provider:createExtractionProvider(config,fetch)});
+    expect(record.review).toBe('needsReview');
+    expect(canPushDigest(record)).toBe(false);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  }
+});
+
+it('非官方地址不切换协议，DeepSeek 基址误填完整接口时不提交密钥',async()=>{
+  const fetch = mockFetch();
+  expect(createExtractionProvider({...config,LLM_BASE_URL:'https://api.deepseek.com.example.org'},fetch).name)
+    .toBe('openai-compatible');
+  const provider = createExtractionProvider({...config,LLM_BASE_URL:'https://api.deepseek.com/chat/completions'},fetch);
+  expect((await extractAndValidate(example().input,provider)).review).toBe('needsReview');
+  expect(fetch).not.toHaveBeenCalled();
+});
