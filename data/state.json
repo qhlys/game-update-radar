@@ -1,24 +1,27 @@
 {
   "azurlane:18436": {
     "autoPush": "history",
-    "bodyStatus": "pending",
+    "bodyStatus": "ready",
     "failCount": 0,
     "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
-    "tries": 0
+    "lastTryAt": "2026-12-30T06:36:03.854+08:00",
+    "tries": 1
   },
   "azurlane:18457": {
     "autoPush": "history",
-    "bodyStatus": "pending",
+    "bodyStatus": "ready",
     "failCount": 0,
     "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
-    "tries": 0
+    "lastTryAt": "2026-12-30T06:36:03.854+08:00",
+    "tries": 1
   },
   "azurlane:18495": {
     "autoPush": "history",
-    "bodyStatus": "pending",
+    "bodyStatus": "ready",
     "failCount": 0,
     "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
-    "tries": 0
+    "lastTryAt": "2026-12-30T06:36:03.854+08:00",
+    "tries": 1
   },
   "azurlane:18549": {
     "autoPush": "history",
@@ -97,7 +100,7 @@
     "bodyStatus": "pending",
     "failCount": 0,
     "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
-    "lastTryAt": "2026-12-30T00:42:51.054+08:00",
-    "tries": 2
+    "lastTryAt": "2026-12-30T06:36:03.854+08:00",
+    "tries": 3
   }
 }
