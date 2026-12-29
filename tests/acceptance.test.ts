@@ -9,6 +9,7 @@ import { readState } from '../src/lib/records';
 import { runPipeline } from '../src/pipeline/run';
 import { renderRss } from '../src/web/lib/rss';
 import { fixture, jsonFixture } from './helpers/fixtures';
+import { seedLaunch } from './helpers/launch';
 import { tempData } from './helpers/temp-data';
 import { auth, mock, sent } from './push/mock';
 
@@ -24,6 +25,7 @@ const clock = DateTime.fromISO('2026-12-23T09:00:00+08:00',{setZone:true});
 
 it('§7.4 模拟未出现过的 ID，跨三轮检查简讯、补发、幂等和本地去重时间',async () => {
   const root = await emptyStore();
+  await seedLaunch(root);
   const id = 987654321;
   expect(list.some(row=>row.id === id)).toBe(false);
   const key = 'azurlane:987654321';

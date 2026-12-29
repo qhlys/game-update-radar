@@ -4,7 +4,7 @@ import { DateTime } from 'luxon';
 import { loadEnv, type Config } from '../config/env';
 import { writeJsonIfChanged } from '../lib/files';
 import { SHANGHAI, toShanghaiISO } from '../lib/time';
-import { PipelineStateSchema, RecordKeySchema, type AnnouncementState, type RecordKey } from '../schema/state';
+import { PipelineStateSchema, RecordKeySchema, type AnnouncementState, type PushPlan, type RecordKey } from '../schema/state';
 import { UpdateRecordSchema, type UpdateRecord } from '../schema/update';
 import { canPushDigest } from './policy';
 import { createQQBot, type QQOptions } from './qqbot';
@@ -15,6 +15,7 @@ interface RoundOptions extends QQOptions {
   root?:string;
   config?:Config;
   now?:() => DateTime;
+  plan?:PushPlan;
 }
 interface Candidate { key:RecordKey; message:PushMessage; state:AnnouncementState }
 interface Session { bot:ReturnType<typeof createQQBot>; failed:boolean }
@@ -70,6 +71,13 @@ async function run(records:readonly UpdateRecord[],options:RoundOptions,manual:b
       continue;
     }
     const previous = state[key];
+    const policy = options.plan?.get(key) ?? previous?.autoPush;
+    if (!manual && (policy === 'history' || (options.plan && !options.plan.has(key)))) continue;
+    const first = !manual && policy === 'initial';
+    if (first && (previous?.pushedFlashAt || previous?.pushedDigestAt || previous?.remindedAt)) {
+      skip(key,'首发公告已通知');
+      continue;
+    }
     const cur:AnnouncementState = {
       failCount:0,...previous,firstSeenAt:previous?.firstSeenAt ?? row.firstSeenAt,
       lastTryAt:row.lastTryAt ?? previous?.lastTryAt,tries:Math.max(row.tries,previous?.tries ?? 0),
@@ -79,7 +87,7 @@ async function run(records:readonly UpdateRecord[],options:RoundOptions,manual:b
       skip(key,cur.blockedCode ? '已停止自动重试 '+cur.blockedCode : '主动消息权限失败已达 3 轮');
       continue;
     }
-    const choice = choose(row,cur,config,clock);
+    const choice = choose(row,cur,first ? {...config,PUSH_FOLLOWUP:false} : config,clock);
     if (typeof choice === 'string') skip(key,choice);
     else candidates.push({key,message:choice,state:cur});
   }

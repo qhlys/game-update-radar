@@ -36,7 +36,11 @@ npm run preview
 
 1. 将项目根目录作为仓库根目录，默认分支使用 main。启用 Actions，允许工作流中使用的 GitHub 官方 actions。检查分支规则是否允许指定 PAT 的持有人直接推送 data 更新。建议开启 Actions 失败邮件通知。
 2. 仓库 Settings → Pages → Build and deployment → Source 选 GitHub Actions。若 github-pages 环境限制发布分支，请允许 main。deploy.yml 在 main 的 push 或手动触发时构建。默认从 configure-pages 获取站点地址，包含仓库子路径。强制 WEB_FIXTURES=false，仅上传 dist。Pages 工作流不读取 QQ、模型和 PAT 凭证。
-3. 在 Settings → Secrets and variables → Actions 配置下表。先保留 DRY_RUN=true，手动运行 Poll announcements，检查来源、日志和脱敏消息。首次正式运行会把首页内所有尚未收录的更新视为新公告，可能包括过往维护。确认目标和筛选结果后再允许实跑。仅想先更新站点时，暂不配置 QQ 凭证。后续补齐凭证后，未发过的合格记录仍可能触发推送。
+3. 在 Settings → Secrets and variables → Actions 配置下表。先保留 DRY_RUN=true，手动运行 Poll announcements，检查日志中的「QQ 首发候选」和脱敏消息。确认目标后再启用实跑。演练和缺少 QQ 配置时都不消耗首发机会。
+
+首次启用 QQ 自动推送时，每款游戏独立选择官方发布时间最新的一条更新，同一时刻按来源顺序选第一条。正文校验通过时只发一次摘要。正文待同步且标题有明确维护开始时间时只发一次简讯，否则等待正文或降级。待核对不发，也不回退到更早的公告。旧公告保留在网站，不发简讯、补发或提醒。后续轮询只将发布时间晚于该游戏之前已收录推送范围的新 ID 纳入自动推送，同轮有多条新公告时全部保留。新公告沿用简讯和可选补发规则。
+
+去重仍按游戏及公告 ID 生效。state.json 的 autoPush 区分首发 initial、静默历史 history 和后续更新 update，发送成功才写对应时间。切换目标群不会重置首发。保留 data/，无需手工修改状态。
 
 | 位置 | 名称 | 用途 |
 | --- | --- | --- |

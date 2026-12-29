@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { GameIdSchema, type GameId } from '../config/games';
-import { PipelineStateSchema, type RecordKey } from '../schema/state';
+import { PipelineStateSchema, type PushPlan, type RecordKey } from '../schema/state';
 import { StatusSchema } from '../schema/status';
 import { UpdateRecordSchema, type UpdateRecord } from '../schema/update';
 import { writeJsonIfChanged } from './files';
@@ -35,7 +35,7 @@ export async function readRecords(root:string,ids:readonly GameId[]=GameIdSchema
   return records;
 }
 
-export async function saveRecords(root:string,records:Iterable<UpdateRecord>) {
+export async function saveRecords(root:string,records:Iterable<UpdateRecord>,plan?:PushPlan) {
   // 每次保存都重新读盘，防止正文阶段覆盖简讯成功时间或失败计数。
   const state = await readState(root);
   for (const item of records) {
@@ -45,6 +45,12 @@ export async function saveRecords(root:string,records:Iterable<UpdateRecord>) {
     state[key] = {failCount:0,...state[key],firstSeenAt:row.firstSeenAt,bodyStatus:row.bodyStatus,
       tries:row.tries,lastTryAt:row.lastTryAt};
     await writeJsonIfChanged(join(root,'games',row.gameId,row.externalId+'.json'),row);
+  }
+  // 将首发选择和公告一起保存，重试时不受官网排序或正文到达顺序影响。
+  if (plan) for (const [key,policy] of plan) {
+    const entry = state[key];
+    if (!entry) throw new Error('缺少公告状态 '+key);
+    entry.autoPush = policy;
   }
   await writeJsonIfChanged(join(root,'state.json'),PipelineStateSchema.parse(state));
 }

@@ -10,6 +10,7 @@ import { writeJsonIfChanged } from '../../src/lib/files';
 import { readRecords, readState, readStatuses, recordKey, saveRecords } from '../../src/lib/records';
 import { runPipeline } from '../../src/pipeline/run';
 import { fixture } from '../helpers/fixtures';
+import { seedLaunch } from '../helpers/launch';
 import { tempData } from '../helpers/temp-data';
 import { auth, env, mock, sent } from '../push/mock';
 
@@ -67,6 +68,7 @@ it('命令行 --dry-run 覆盖实发环境，样本完全隔离，支持单游�
 
 it('演练关闭补发时只展示简讯，模拟标记不写入磁盘',async () => {
   const o = await setup();
+  await seedLaunch(o.root);
   const r = await runPipeline({...o,game,config:loadEnv({PUSH_FOLLOWUP:'false'}),sourceFetch:azSource()});
   expect(r.push).toEqual({flash:'dry-run',digest:'skipped'});
   expect(await readFile(join(o.root,'state.json'),'utf8')).not.toMatch(/pushed|reminded/);
@@ -75,6 +77,7 @@ it('演练关闭补发时只展示简讯，模拟标记不写入磁盘',async ()
 
 it('真实列表及正文，简讯、补发同轮共用 token，后续只发现，不重复请求详情或推送',async () => {
   const o = await setup();
+  await seedLaunch(o.root);
   const m = mock(auth,sent,sent);
   const sourceFetch = azSource();
   const options = {...o,config:m.config,qqFetch:m.fetch,game,sourceFetch};

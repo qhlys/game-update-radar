@@ -14,6 +14,8 @@ export const AnnouncementStateSchema = z.object({
   bodyStatus: BodyStatusSchema,
   tries: z.number().int().nonnegative(),
   lastTryAt: time.optional(),
+  // 首发快照、静默历史和上线后的新公告。只有 QQ 确认成功才写 pushed 时间。
+  autoPush: z.enum(['initial','history','update']).optional(),
   pushedFlashAt: time.nullish(),
   pushedDigestAt: time.nullish(),
   remindedAt: time.nullish(),
@@ -23,5 +25,6 @@ export const AnnouncementStateSchema = z.object({
   blockedCode: z.enum(['40034101','40054003','40054016']).optional(),
 }).strict();
 export type AnnouncementState = z.infer<typeof AnnouncementStateSchema>;
+export type PushPlan = ReadonlyMap<RecordKey, NonNullable<AnnouncementState['autoPush']>>;
 export const PipelineStateSchema = z.record(RecordKeySchema, AnnouncementStateSchema);
 export type PipelineState = z.infer<typeof PipelineStateSchema>;

@@ -16,6 +16,7 @@ import { discover, bodyCost, sourceFailure } from './discover';
 import { diffUpdate } from './diff';
 import { extractUpdate } from './extract';
 import { fetchPendingBody } from './fetchBody';
+import { planPushes } from './launch';
 
 export interface PipelineOptions {
   root:string;
@@ -67,7 +68,6 @@ export async function runPipeline(options:PipelineOptions) {
   const initial = await readState(root);
   const records = await readRecords(root,ids);
   const provider = options.provider ?? createExtractionProvider(config);
-  const send = createPushSession({root,config,now,log,fetch:options.qqFetch});
   const {sources,remaining} = await discover(ids,at,options.sourceFetch ?? globalThis.fetch,warn);
   const dirty = new Map<RecordKey,UpdateRecord>();
   const update = (row:UpdateRecord) => {
@@ -103,13 +103,22 @@ export async function runPipeline(options:PipelineOptions) {
       }
     }
   }
-  await saveRecords(root,dirty.values());
+  const plan = planPushes(sources,records,initial,log);
+  const send = createPushSession({root,config,now,log,fetch:options.qqFetch,plan});
+  // 演练和仅发布网站均不占用首次推送机会。
+  const enabled = !config.DRY_RUN && config.PUSH_CHANNELS.includes('qqbot') &&
+    config.QQBOT_APP_ID?.trim() && config.QQBOT_CLIENT_SECRET?.trim() &&
+    /^[a-zA-Z0-9_-]+$/.test(config.QQBOT_TARGET_OPENID?.trim() ?? '');
+  await saveRecords(root,dirty.values(),enabled ? plan : undefined);
   dirty.clear();
+  const policy = (row:UpdateRecord) => plan.get(recordKey(row));
   const queue = [...records.values()].filter(r => r.bodyStatus === 'pending').sort((a,b) =>
+    Number(policy(a)==='history')-Number(policy(b)==='history') ||
     (a.lastTryAt ? ms(a.lastTryAt) : 0)-(b.lastTryAt ? ms(b.lastTryAt) : 0) ||
     ms(b.publishedAt)-ms(a.publishedAt));
   const expired = (row:UpdateRecord) => clock.toMillis()-ms(row.firstSeenAt)>86400000;
-  const flash = await send(queue.filter(row => !expired(row)));
+  // 新公告照常先发简讯。首次上线先取正文，有摘要时只发摘要。
+  let flash = await send(queue.filter(row => policy(row)==='update' && !expired(row)));
   const state = await readState(root);
   let deferred = 0;
   for (const row of queue) {
@@ -152,9 +161,12 @@ export async function runPipeline(options:PipelineOptions) {
   await saveRecords(root,dirty.values());
   await writeJsonIfChanged(join(root,'status.json'),StatusSchema.parse(statuses));
   const rows = [...records.values()];
+  if (flash.result.status === 'skipped') {
+    flash = await send(rows.filter(row => policy(row)==='initial' && row.bodyStatus==='pending' && !expired(row)));
+  }
   const simulatedFlash = new Set(flash.result.status === 'dry-run' ? flash.keys : []);
   const digest = await send(rows.filter(row => {
-    if (row.bodyStatus === 'pending') return false;
+    if (row.bodyStatus === 'pending' || policy(row)==='history' || !policy(row)) return false;
     const key = recordKey(row);
     const prior = state[key];
     if (row.bodyStatus === 'degraded') return !prior?.pushedFlashAt && !prior?.pushedDigestAt;
