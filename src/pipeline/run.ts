@@ -33,6 +33,18 @@ export interface PipelineOptions {
 const ms = (iso:string) => DateTime.fromISO(iso,{setZone:true}).toMillis();
 const singleLine = (title:string) => title.replace(/[\r\n\u0000-\u001f]/g,' ');
 
+// 演练结束后临时目录会删除。保留字段路径和程序生成的原因，绝不输出字段值与引文。
+function reviewSummary(row:UpdateRecord) {
+  const {issues,refs} = row.validation;
+  const details = issues.slice(0,6).map(({field,reason}) => {
+    const path = /^[a-zA-Z][a-zA-Z0-9.\[\]]{0,99}$/.test(field) ? field : '字段';
+    return path+' '+singleLine(reason).slice(0,100);
+  });
+  if (row.extracted?.confidence === 'low') details.unshift('模型置信度低');
+  if (issues.length>6) details.push('另有 '+(issues.length-6)+' 项');
+  return '校验通过的引用 '+refs+' 项，'+(details.join(' / ') || '记录需要人工核对');
+}
+
 // 同一发布时间的多条记录共享同一个严格更早的基准，不能互为上一版。
 function refreshDiffs(history:UpdateRecord[],update:(row:UpdateRecord)=>void,at:string) {
   const sorted = history.filter(row=>row.bodyStatus==='ready')
@@ -68,6 +80,9 @@ export async function runPipeline(options:PipelineOptions) {
   const initial = await readState(root);
   const records = await readRecords(root,ids);
   const provider = options.provider ?? createExtractionProvider(config);
+  log(config.DRY_RUN ? 'QQ 演练模式 DRY_RUN=true，不会请求 QQ 或保存推送时间'
+    : 'QQ 实跑模式 DRY_RUN=false，仅发送符合条件的公告');
+  if (provider.name==='fixture') log('抽取使用人工标注样本，未调用在线模型');
   const {sources,remaining} = await discover(ids,at,options.sourceFetch ?? globalThis.fetch,warn);
   const dirty = new Map<RecordKey,UpdateRecord>();
   const update = (row:UpdateRecord) => {
@@ -161,6 +176,11 @@ export async function runPipeline(options:PipelineOptions) {
   await saveRecords(root,dirty.values());
   await writeJsonIfChanged(join(root,'status.json'),StatusSchema.parse(statuses));
   const rows = [...records.values()];
+  for (const row of rows) {
+    if (row.review!=='needsReview' || policy(row)==='history' || !policy(row)) continue;
+    const source = dirty.has(recordKey(row)) ? '本轮处理' : '已存记录';
+    log('QQ 待核对 '+recordKey(row)+'（'+source+'）'+reviewSummary(row));
+  }
   if (flash.result.status === 'skipped') {
     flash = await send(rows.filter(row => policy(row)==='initial' && row.bodyStatus==='pending' && !expired(row)));
   }
@@ -184,6 +204,9 @@ export async function runPipeline(options:PipelineOptions) {
   }
   const failures = sources.filter(s=>s.status.status !== 'ok').length;
   const push = {flash:flash.result.status,digest:digest.result.status};
+  if (push.flash==='skipped' && push.digest==='skipped') {
+    log('QQ 本轮没有发起消息请求，请查看上方首发、待核对和跳过原因。');
+  }
   const exitCode = failures === sources.length ? 2 :
     failures || push.flash === 'failed' || push.digest === 'failed' ? 1 : 0;
   const summary = {

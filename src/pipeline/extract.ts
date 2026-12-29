@@ -3,6 +3,7 @@ import type { FetchBodyResult, RawAnnouncement } from '../adapters/types';
 import { toShanghaiISO } from '../lib/time';
 import { createExtractionProvider, type ExtractionInput, type ExtractionProvider } from '../providers';
 import { MissingFixtureError } from '../providers/fixture';
+import { ProviderError } from '../providers/types';
 import type { AnnouncementState } from '../schema/state';
 import { UpdateRecordSchema, type UpdateRecord } from '../schema/update';
 import { diffUpdate } from './diff';
@@ -17,8 +18,8 @@ export async function extractAndValidate(
     value = await provider.extract({ ...input });
   } catch (error) {
     // 响应体、请求头和异常原文均不写入公开记录。
-    const reason = error instanceof MissingFixtureError
-      ? '没有对应当前正文的人工标注' : '抽取服务未能返回有效结果';
+    const reason = error instanceof MissingFixtureError ? '没有对应当前正文的人工标注'
+      : error instanceof ProviderError ? error.problem : '抽取服务未能返回有效结果';
     return rejected([{field:'provider',reason}]);
   }
   return validateExtraction(input,value);

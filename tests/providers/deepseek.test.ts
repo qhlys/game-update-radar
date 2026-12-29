@@ -98,3 +98,21 @@ it('非官方地址不切换协议，DeepSeek 基址误填完整接口时不提�
   expect((await extractAndValidate(example().input,provider)).review).toBe('needsReview');
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it('失败原因区分 HTTP、截断、协议与参数格式，不回显远端内容',async()=>{
+  for (const [response,reason] of [
+    [new Response('sensitive',{status:402}),'模型请求失败 HTTP 402'],
+    [new Error('sensitive'),'模型网络请求失败'],
+    [new Response('sensitive'),'模型响应不是 JSON'],
+    [reply([call(table())],'length'),'模型结果被截断'],
+    [reply([]),'DeepSeek 未返回完整的单份公告表格'],
+    [reply([call({extra:'sensitive'})]),'DeepSeek 公告表格结构不符'],
+    [reply([{type:'function',function:{name:'game_update',arguments:'sensitive'}}]),'DeepSeek 表格参数不是有效 JSON'],
+  ] as const) {
+    const fetch = mockFetch(response);
+    const result = await extractAndValidate(example().input,createExtractionProvider(config,fetch));
+    expect(result.review).toBe('needsReview');
+    expect(result.validation.issues).toEqual([{field:'provider',reason}]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  }
+});

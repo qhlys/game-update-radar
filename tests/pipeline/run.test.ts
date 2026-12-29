@@ -195,6 +195,30 @@ it('未通过模型校验时保留待核对记录，不能推送摘要',async ()
     provider:{name:'mock',extract:async()=>({})}});
   expect(r).toMatchObject({needsReview:1,ready:1,push:{flash:'skipped',digest:'skipped'}});
   expect(m.fetch).not.toHaveBeenCalled();
+  expect(o.log.mock.calls.flat().join(' ')).toContain('抽取结构不符');
+});
+
+it.each(['quote','low','error'])('演练结束前报告 %s 待核对原因，不输出模型原文或敏感错误',async mode=>{
+  const o = await setup();
+  const sample = JSON.parse(fixture('azurlane/extracted-18756.json'));
+  const provider = {name:'mock',extract:async()=>{
+    if (mode==='error') throw new Error('private-error');
+    if (mode==='low') sample.confidence = 'low';
+    if (mode==='quote') sample.quotes[0].quote = 'private-quote';
+    return sample;
+  }};
+  const options = {...o,game,sourceFetch:azSource(),provider};
+  const first = await runPipeline(options);
+  expect(first.push).toEqual({flash:'skipped',digest:'skipped'});
+  const logs = o.log.mock.calls.flat().join(' ');
+  expect(logs).toContain('演练模式 DRY_RUN=true');
+  expect(logs).toContain('QQ 待核对 azurlane:18756（本轮处理）');
+  expect(logs).toContain(mode==='quote'?'maintenance.start 引用无法在正文逐字定位':
+    mode==='low'?'模型置信度低':'抽取服务未能返回有效结果');
+  expect(logs).not.toMatch(/private-|「约克城」/);
+  await runPipeline(options);
+  expect(o.log.mock.calls.flat().join(' ')).toContain('QQ 待核对 azurlane:18756（已存记录）');
+  expect(o.qqFetch).not.toHaveBeenCalled();
 });
 
 it('失败次数在落盘后仍保留，同轮不重试，下轮只发一次摘要',async () => {

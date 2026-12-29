@@ -7,8 +7,19 @@ const workflow = (name:string) => readFileSync('.github/workflows/'+name+'.yml',
 const poll = parse(workflow('poll'));
 const deploy = parse(workflow('deploy'));
 const job = poll.jobs.poll;
-type Step = {uses?:string;run?:string;id?:string;if?:string;with?:Record<string,string>;env?:Record<string,string>};
+type Step = {name?:string;uses?:string;run?:string;id?:string;if?:string;with?:Record<string,string>;env?:Record<string,string>};
 const steps:Step[] = job.steps;
+
+it('诊断只读取仓库开关和手动演练选项，不能提交或触发发送',()=>{
+  const step = steps.find(s=>s.name==='Explain delivery mode')!;
+  expect(step.env).toEqual({
+    REPO_LIVE:"${{ vars.DRY_RUN == 'false' }}",
+    MANUAL_DRY:"${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}",
+  });
+  expect(step.run).toContain('仓库 Variables');
+  expect(step.run).toContain('手动运行勾选');
+  expect(step.run).not.toMatch(/secrets|npm|git |curl|DRY_RUN=false/);
+});
 
 it('每半小时或手动触发，限制 main、并发和执行时长',()=>{
   expect(poll.on.schedule).toEqual([{cron:'*/30 * * * *'}]);

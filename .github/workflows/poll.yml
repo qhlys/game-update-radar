@@ -34,6 +34,21 @@ jobs:
       DRY_RUN: ${{ vars.DRY_RUN == 'false' && (github.event_name == 'schedule' || !inputs.dry_run) && 'false' || 'true' }}
       GAME: ${{ inputs.game || 'all' }}
     steps:
+      - name: Explain delivery mode
+        env:
+          REPO_LIVE: ${{ vars.DRY_RUN == 'false' }}
+          MANUAL_DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          echo "DRY_RUN=$DRY_RUN"
+          if [ "$REPO_LIVE" != "true" ]; then
+            echo "演练原因：仓库 Variables 中的 DRY_RUN 未设为 false。"
+          fi
+          if [ "$MANUAL_DRY" = "true" ]; then
+            echo "演练原因：手动运行勾选了「仅演练」。"
+          fi
+          if [ "$DRY_RUN" = "false" ]; then
+            echo "实跑已启用，实际发送结果见 Run pipeline。"
+          fi
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
