@@ -97,10 +97,11 @@
   },
   "rocom:18985418": {
     "autoPush": "initial",
-    "bodyStatus": "pending",
+    "bodyStatus": "degraded",
     "failCount": 0,
     "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
     "lastTryAt": "2026-12-30T11:16:34.934+08:00",
+    "pushedFlashAt": "2026-12-30T19:06:29.375+08:00",
     "tries": 4
   }
 }
