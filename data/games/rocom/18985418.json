@@ -1,0 +1,21 @@
+{
+  "bodyStatus": "degraded",
+  "externalId": "18985418",
+  "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+  "gameId": "rocom",
+  "lastTryAt": "2026-12-30T11:16:34.934+08:00",
+  "publishedAt": "2026-12-24T19:00:00+08:00",
+  "review": "ok",
+  "schemaVersion": 1,
+  "title": "S6赛季「共绘祈愿」版本更新公告",
+  "tries": 4,
+  "updatedAt": "2026-12-30T19:06:23.061+08:00",
+  "urls": {
+    "official": "https://rocom.qq.com/main/sub/detail.html?newsid=18985418"
+  },
+  "validation": {
+    "issues": [],
+    "ok": false,
+    "refs": 0
+  }
+}

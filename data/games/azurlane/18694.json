@@ -1,0 +1,144 @@
+{
+  "body": {
+    "fetchedAt": "2026-12-29T18:35:33.975+08:00",
+    "sourceName": "碧蓝航线WIKI（碧蓝海事局）",
+    "sourceUrl": "https://wiki.biligame.com/blhx/2026%E5%B9%B412%E6%9C%8810%E6%97%A510%3A00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA"
+  },
+  "bodyStatus": "ready",
+  "externalId": "18694",
+  "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+  "gameId": "azurlane",
+  "lastTryAt": "2026-12-29T18:35:33.975+08:00",
+  "publishedAt": "2026-12-08T18:35:47+08:00",
+  "review": "needsReview",
+  "schemaVersion": 1,
+  "title": "2026维护公告（2026年12月10日10:00）",
+  "tries": 1,
+  "updatedAt": "2026-12-29T18:35:33.975+08:00",
+  "urls": {
+    "bodySource": "https://wiki.biligame.com/blhx/2026%E5%B9%B412%E6%9C%8810%E6%97%A510%3A00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA",
+    "official": "https://www.biligame.com/detail/?id=97"
+  },
+  "validation": {
+    "issues": [
+      {
+        "field": "maintenance.end",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "maintenance.kind",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "compensation[0].note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "compensation[1].note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "compensation[2].note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "highlights[1].title",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "events[0].note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "events[1].note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "events[2].note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "events[3].rewards",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "events[5].rewards",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "events[5].note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "events[6].note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "events[7].note",
+        "reason": "正文结论含无效或越界日期时间"
+      },
+      {
+        "field": "events[8].note",
+        "reason": "正文结论含无效或越界日期时间"
+      },
+      {
+        "field": "maintenance.end",
+        "reason": "原文明确写出的年份与解析结果不一致"
+      },
+      {
+        "field": "events[0].start",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[0].end",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[1].start",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[1].end",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[2].start",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[2].end",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[3].start",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[3].end",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[4].start",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[5].start",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[6].start",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[7].start",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[8].start",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      }
+    ],
+    "ok": false,
+    "refs": 66
+  }
+}

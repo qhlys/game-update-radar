@@ -1,1 +1,107 @@
-{}
+{
+  "azurlane:18436": {
+    "autoPush": "history",
+    "bodyStatus": "ready",
+    "failCount": 0,
+    "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+    "lastTryAt": "2026-12-30T06:36:03.854+08:00",
+    "tries": 1
+  },
+  "azurlane:18457": {
+    "autoPush": "history",
+    "bodyStatus": "ready",
+    "failCount": 0,
+    "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+    "lastTryAt": "2026-12-30T06:36:03.854+08:00",
+    "tries": 1
+  },
+  "azurlane:18495": {
+    "autoPush": "history",
+    "bodyStatus": "ready",
+    "failCount": 0,
+    "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+    "lastTryAt": "2026-12-30T06:36:03.854+08:00",
+    "tries": 1
+  },
+  "azurlane:18549": {
+    "autoPush": "history",
+    "bodyStatus": "ready",
+    "failCount": 0,
+    "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+    "lastTryAt": "2026-12-30T00:42:51.054+08:00",
+    "tries": 1
+  },
+  "azurlane:18574": {
+    "autoPush": "history",
+    "bodyStatus": "ready",
+    "failCount": 0,
+    "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+    "lastTryAt": "2026-12-30T00:42:51.054+08:00",
+    "tries": 1
+  },
+  "azurlane:18607": {
+    "autoPush": "history",
+    "bodyStatus": "ready",
+    "failCount": 0,
+    "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+    "lastTryAt": "2026-12-30T00:42:51.054+08:00",
+    "tries": 1
+  },
+  "azurlane:18631": {
+    "autoPush": "history",
+    "bodyStatus": "ready",
+    "failCount": 0,
+    "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+    "lastTryAt": "2026-12-30T00:42:51.054+08:00",
+    "tries": 1
+  },
+  "azurlane:18663": {
+    "autoPush": "history",
+    "bodyStatus": "ready",
+    "failCount": 0,
+    "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+    "lastTryAt": "2026-12-30T00:42:51.054+08:00",
+    "tries": 1
+  },
+  "azurlane:18694": {
+    "autoPush": "history",
+    "bodyStatus": "ready",
+    "failCount": 0,
+    "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+    "lastTryAt": "2026-12-29T18:35:33.975+08:00",
+    "tries": 1
+  },
+  "azurlane:18727": {
+    "autoPush": "history",
+    "bodyStatus": "ready",
+    "failCount": 0,
+    "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+    "lastTryAt": "2026-12-29T18:35:33.975+08:00",
+    "tries": 1
+  },
+  "azurlane:18756": {
+    "autoPush": "initial",
+    "bodyStatus": "ready",
+    "failCount": 0,
+    "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+    "lastTryAt": "2026-12-29T18:35:33.975+08:00",
+    "tries": 1
+  },
+  "azurpromilia:920725774150012928": {
+    "autoPush": "initial",
+    "bodyStatus": "ready",
+    "failCount": 0,
+    "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+    "lastTryAt": "2026-12-29T18:35:33.975+08:00",
+    "tries": 1
+  },
+  "rocom:18985418": {
+    "autoPush": "initial",
+    "bodyStatus": "degraded",
+    "failCount": 0,
+    "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+    "lastTryAt": "2026-12-30T11:16:34.934+08:00",
+    "pushedFlashAt": "2026-12-30T19:06:29.375+08:00",
+    "tries": 4
+  }
+}

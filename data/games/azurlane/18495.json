@@ -1,0 +1,116 @@
+{
+  "body": {
+    "fetchedAt": "2026-12-30T06:36:03.854+08:00",
+    "sourceName": "碧蓝航线WIKI（碧蓝海事局）",
+    "sourceUrl": "https://wiki.biligame.com/blhx/2026%E5%B9%B410%E6%9C%8822%E6%97%A510%3A00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA"
+  },
+  "bodyStatus": "ready",
+  "externalId": "18495",
+  "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
+  "gameId": "azurlane",
+  "lastTryAt": "2026-12-30T06:36:03.854+08:00",
+  "publishedAt": "2026-10-20T20:32:52+08:00",
+  "review": "needsReview",
+  "schemaVersion": 1,
+  "title": "2026维护公告（2026年10月22日10:00）",
+  "tries": 1,
+  "updatedAt": "2026-12-30T06:36:03.854+08:00",
+  "urls": {
+    "bodySource": "https://wiki.biligame.com/blhx/2026%E5%B9%B410%E6%9C%8822%E6%97%A510%3A00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA",
+    "official": "https://www.biligame.com/detail/?id=97"
+  },
+  "validation": {
+    "issues": [
+      {
+        "field": "tldr[1]",
+        "reason": "引用无法在正文逐字定位或截断了数字"
+      },
+      {
+        "field": "highlights[0].title",
+        "reason": "引用无法在正文逐字定位或截断了数字"
+      },
+      {
+        "field": "highlights[0].detail",
+        "reason": "引用无法在正文逐字定位或截断了数字"
+      },
+      {
+        "field": "events[0].name",
+        "reason": "引用无法在正文逐字定位或截断了数字"
+      },
+      {
+        "field": "events[0].start",
+        "reason": "引用无法在正文逐字定位或截断了数字"
+      },
+      {
+        "field": "events[0].end",
+        "reason": "引用无法在正文逐字定位或截断了数字"
+      },
+      {
+        "field": "events[0].note",
+        "reason": "引用无法在正文逐字定位或截断了数字"
+      },
+      {
+        "field": "maintenance.kind",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "maintenance.note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "tldr[1]",
+        "reason": "缺少有效原文引用"
+      },
+      {
+        "field": "highlights[0].title",
+        "reason": "缺少有效原文引用"
+      },
+      {
+        "field": "highlights[0].detail",
+        "reason": "缺少有效原文引用"
+      },
+      {
+        "field": "events[0].name",
+        "reason": "缺少有效原文引用"
+      },
+      {
+        "field": "events[0].start",
+        "reason": "缺少有效原文引用"
+      },
+      {
+        "field": "events[0].end",
+        "reason": "缺少有效原文引用"
+      },
+      {
+        "field": "events[0].note",
+        "reason": "缺少有效原文引用"
+      },
+      {
+        "field": "events[0].start",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[0].end",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[1].start",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[1].end",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[3].start",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      },
+      {
+        "field": "events[3].end",
+        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
+      }
+    ],
+    "ok": false,
+    "refs": 46
+  }
+}
