@@ -123,3 +123,18 @@ it('同发布时间首发按来源顺序选一条，失败后列表换序仍只�
   expect((await poll(next)).push).toEqual({flash:'skipped',digest:'skipped'});
   expect(q.fetch).toHaveBeenCalledTimes(7);
 });
+
+it('只有演练重新核对缓存的待核对首发，正式轮询不自动重发',async()=>{
+  const {opts,q,state} = await setup();
+  const sourceFetch:typeof fetch = async url=>isList(url)?list([top]):body();
+  await runPipeline({...opts,game,sourceFetch,provider:{name:'bad',extract:async()=>({})}});
+  const before = await state();
+  expect(before[latest]?.autoPush).toBe('initial');
+  const live = await runPipeline({...opts,game,sourceFetch});
+  expect(live.needsReview).toBe(1);
+  const dry = await runPipeline({...opts,game,sourceFetch,config:{...opts.config,DRY_RUN:true}});
+  expect(dry.needsReview).toBe(0);
+  expect(dry.push.digest).toBe('dry-run');
+  expect(await state()).toEqual(before);
+  expect(q.fetch).not.toHaveBeenCalled();
+});

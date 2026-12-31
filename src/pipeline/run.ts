@@ -169,6 +169,32 @@ export async function runPipeline(options:PipelineOptions) {
       update({...row,bodyStatus:next.bodyStatus,tries:next.tries,lastTryAt:next.lastTryAt,updatedAt:at});
     }
   }
+  // 仅在线演练复核已缓存的未推送首发。复用本轮来源和请求预算，不重置去重状态。
+  if (config.DRY_RUN && !replayKeys) {
+    for (const {items,adapter,id,status} of sources) {
+      const raw = items[0];
+      if (!raw || status.status !== 'ok' || remaining()<bodyCost[id]) continue;
+      const key = recordKey(raw);
+      const row = records.get(key);
+      const prior = initial[key];
+      if (prior?.autoPush!=='initial' || prior.pushedFlashAt || prior.pushedDigestAt || dirty.has(key) ||
+          plan.get(key)!=='initial' || row?.bodyStatus!=='ready' || row.review!=='needsReview') continue;
+      const start = performance.now();
+      let body;
+      try {
+        body = await adapter.fetchBody(raw);
+      } catch (error) {
+        status.status = sourceFailure(id,error,warn);
+        continue;
+      } finally {
+        status.elapsedMs += Math.round(performance.now()-start);
+      }
+      if (body.status!=='ready') continue;
+      const checked = await extractUpdate(raw,body,{provider,state:prior,now:clock});
+      update(checked);
+      log('演练复核 '+key+' '+checked.review+' 通过引用 '+checked.validation.refs+' 项');
+    }
+  }
   // 同轮较早公告也可能在稍后才就绪。统一按发布时间确定相邻版本。
   for (const id of ids) {
     refreshDiffs([...records.values()].filter(r=>r.gameId===id),update,at);
