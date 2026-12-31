@@ -20,6 +20,9 @@ export async function extractAndValidate(
     // 响应体、请求头和异常原文均不写入公开记录。
     const reason = error instanceof MissingFixtureError ? '没有对应当前正文的人工标注'
       : error instanceof ProviderError ? error.problem : '抽取服务未能返回有效结果';
+    if (error instanceof ProviderError && error.field && error.code) {
+      return rejected([{field:error.field,reason:reason+'（'+error.code+'）'}]);
+    }
     return rejected([{field:'provider',reason}]);
   }
   return validateExtraction(input,value);

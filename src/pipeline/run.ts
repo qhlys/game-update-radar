@@ -79,7 +79,7 @@ export async function runPipeline(options:PipelineOptions) {
   const statuses = await readStatuses(root);
   const initial = await readState(root);
   const records = await readRecords(root,ids);
-  const provider = options.provider ?? createExtractionProvider(config);
+  const provider = options.provider ?? createExtractionProvider(config, undefined, log);
   log(config.DRY_RUN ? 'QQ 演练模式 DRY_RUN=true，不会请求 QQ 或保存推送时间'
     : 'QQ 实跑模式 DRY_RUN=false，仅发送符合条件的公告');
   if (provider.name==='fixture') log('抽取使用人工标注样本，未调用在线模型');

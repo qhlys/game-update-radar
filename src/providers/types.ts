@@ -7,7 +7,7 @@ type ProviderProblem = '缺少模型配置' | '模型基址无效' | '模型请�
   | 'DeepSeek 表格参数不是有效 JSON' | `模型请求失败 HTTP ${number}`;
 
 export class ProviderError extends Error {
-  constructor(readonly problem:ProviderProblem) { super(problem); }
+  constructor(readonly problem:ProviderProblem, readonly field?:string, readonly code?:string) { super(problem); }
 }
 
 export interface ExtractionInput extends Pick<RawAnnouncement,

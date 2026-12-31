@@ -4,6 +4,7 @@ import sample from '../../fixtures/azurlane/extracted-18756.json';
 import { loadEnv } from '../../src/config/env';
 import { extractAndValidate, extractUpdate } from '../../src/pipeline/extract';
 import { createExtractionProvider } from '../../src/providers';
+import { createCompatibleProvider } from '../../src/providers/openai-compatible';
 import { canPushDigest } from '../../src/push/policy';
 import { example, raw } from '../helpers/extraction';
 import { mockFetch } from '../helpers/mock-fetch';
@@ -29,7 +30,7 @@ it('真实公告 18756 的人工标注模拟严格填表响应，保留 13 项�
     compensation:sample.compensation.map(item=>({...item,note:''})),
     events:sample.events.map(event=>({...event,start:'',end:'',rewards:'',note:''})),
   })]));
-  const provider = createExtractionProvider(config,fetch);
+  const provider = createCompatibleProvider(config,fetch);
   const markdown = azurlane.body!.markdown!;
   const result = await extractAndValidate({...azurlane,markdown},provider);
   expect(result.validation).toEqual({ok:true,issues:[],refs:13});
@@ -50,6 +51,9 @@ it('真实公告 18756 的人工标注模拟严格填表响应，保留 13 项�
   expect(body.messages[0].content).toContain('空字符串');
   const schema = body.tools[0].function.parameters;
   expect(JSON.stringify(schema)).not.toMatch(/minItems|maxItems|minLength|maxLength|"null"|\$ref/);
+  expect(schema.properties.compensation.items.properties.qty.pattern).toBeTruthy();
+  expect(schema.properties.quotes.items.properties.field.pattern).toBeTruthy();
+  expect(body.messages[0].content).toContain('禁止概括');
   for (const item of [schema,schema.properties.maintenance,schema.properties.quotes.items,
     schema.properties.compensation.items,schema.properties.events.items,schema.properties.balanceChanges.items]) {
     expect(item.additionalProperties).toBe(false);
@@ -106,7 +110,7 @@ it('失败原因区分 HTTP、截断、协议与参数格式，不回显远端�
     [new Response('sensitive'),'模型响应不是 JSON'],
     [reply([call(table())],'length'),'模型结果被截断'],
     [reply([]),'DeepSeek 未返回完整的单份公告表格'],
-    [reply([call({extra:'sensitive'})]),'DeepSeek 公告表格结构不符'],
+
     [reply([{type:'function',function:{name:'game_update',arguments:'sensitive'}}]),'DeepSeek 表格参数不是有效 JSON'],
   ] as const) {
     const fetch = mockFetch(response);
@@ -114,5 +118,43 @@ it('失败原因区分 HTTP、截断、协议与参数格式，不回显远端�
     expect(result.review).toBe('needsReview');
     expect(result.validation.issues).toEqual([{field:'provider',reason}]);
     expect(fetch).toHaveBeenCalledTimes(1);
+  }
+});
+
+it('联网配置下只有同游戏、同 ID、全文一致才优先使用标注，修改正文后模型拒绝仍待核对',async()=>{
+  const {azurlane,azurpromilia} = await runFixtures();
+  const fetch = mockFetch(...Array.from({length:3},()=>reply([call({...table(),confidence:'low'})])));
+  const logs:string[] = [];
+  const provider = createExtractionProvider(config,fetch,line=>logs.push(line));
+  for (const row of [azurlane,azurpromilia]) {
+    const result = await extractAndValidate({...row,markdown:row.body!.markdown!},provider);
+    expect(result.validation).toEqual(row.validation);
+    expect(result.review).toBe('ok');
+  }
+  expect(fetch).not.toHaveBeenCalled();
+  const input = {...azurlane,markdown:azurlane.body!.markdown!};
+  for (const changed of [
+    {...input,markdown:input.markdown+'改'}, {...input,externalId:'18757'}, {...input,gameId:'rocom' as const},
+  ]) {
+    expect((await extractAndValidate(changed,provider)).review).toBe('needsReview');
+  }
+  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(logs.filter(line=>line.includes('人工标注'))).toHaveLength(2);
+  expect(logs.filter(line=>line.includes('deepseek'))).toHaveLength(3);
+});
+
+it('必填文本为空、路径不合法或有未知属性时，错误只包含本地字段和分类',async()=>{
+  for (const [change,field] of [
+    [{compensation:[{name:'sensitive',qty:'  ',note:''}]},'compensation.0.qty'],
+    [{quotes:[{field:'sensitive!!',quote:'sensitive'}]},'quotes.0.field'],
+    [{sensitive:'sensitive'},'root'],
+    [{events:[{name:'',start:'',end:'',note:'',rewards:''}]},'events.0.name'],
+  ] as const) {
+    const fetch = mockFetch(reply([call({...table(),...change})]));
+    const result = await extractAndValidate(example().input,createExtractionProvider(config,fetch));
+    expect(result.review).toBe('needsReview');
+    expect(result.validation.issues[0]?.field).toBe(field);
+    expect(result.validation.issues[0]?.reason).toContain('DeepSeek 公告表格结构不符');
+    expect(JSON.stringify(result)).not.toContain('sensitive');
   }
 });
