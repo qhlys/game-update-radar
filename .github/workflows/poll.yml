@@ -10,6 +10,10 @@ on:
         required: true
         type: boolean
         default: true
+      review_pair:
+        description: '仅复核并合并推送指定的两条未发送首发'
+        type: boolean
+        default: false
       game:
         description: '选择公告源'
         required: true
@@ -79,7 +83,13 @@ jobs:
           QQBOT_SANDBOX: ${{ vars.QQBOT_SANDBOX || 'false' }}
           PUSH_FOLLOWUP: ${{ vars.PUSH_FOLLOWUP || 'true' }}
           PUSH_REMINDER: ${{ vars.PUSH_REMINDER || 'false' }}
-        run: npm run pipeline -- --live --game "$GAME"
+          REVIEW_PAIR: ${{ github.event_name == 'workflow_dispatch' && inputs.review_pair }}
+        run: |
+          if [ "$REVIEW_PAIR" = "true" ]; then
+            node --import tsx scripts/review-pair.ts
+          else
+            npm run pipeline -- --live --game "$GAME"
+          fi
       # 局部失败同样要保存来源告警和已发送时间。保留 pipeline 的失败结论。
       - name: Commit changed data with PAT
         if: >-
