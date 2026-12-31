@@ -1,0 +1,80 @@
+{
+  "body": {
+    "fetchedAt": "2026-12-31T15:04:42.393+08:00",
+    "sourceName": "manjuu 官方公告",
+    "sourceUrl": "https://l1-all-plat-server.manjuu.com/announce/html/cn/notice/1798696844267/926817646383599616_ec67bdf7.html"
+  },
+  "bodyStatus": "ready",
+  "externalId": "926817646383599616",
+  "firstSeenAt": "2026-12-31T15:04:42.393+08:00",
+  "gameId": "azurpromilia",
+  "lastTryAt": "2026-12-31T15:04:42.393+08:00",
+  "publishedAt": "2026-12-31T15:00:00+08:00",
+  "review": "needsReview",
+  "schemaVersion": 1,
+  "title": "1月5日版本更新停机维护公告",
+  "tries": 1,
+  "updatedAt": "2026-12-31T15:04:42.393+08:00",
+  "urls": {
+    "bodySource": "https://l1-all-plat-server.manjuu.com/announce/html/cn/notice/1798696844267/926817646383599616_ec67bdf7.html",
+    "official": "https://azurpromilia.manjuu.com/home/news/detail/926817646383599616"
+  },
+  "validation": {
+    "issues": [
+      {
+        "field": "highlights[5].detail",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "balanceChanges[0].note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "balanceChanges[1].note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "balanceChanges[2].note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "balanceChanges[3].note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "balanceChanges[4].note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "balanceChanges[5].note",
+        "reason": "缺少有效原文引用"
+      },
+      {
+        "field": "balanceChanges[6].note",
+        "reason": "事实或完整数字与该字段引用不符"
+      },
+      {
+        "field": "balanceChanges[7].note",
+        "reason": "缺少有效原文引用"
+      },
+      {
+        "field": "balanceChanges[8].note",
+        "reason": "缺少有效原文引用"
+      },
+      {
+        "field": "compensation[0].qty",
+        "reason": "引用中物品与数量未对应"
+      },
+      {
+        "field": "unknowns[2]",
+        "reason": "未说明字段不能夹带新数字或时间"
+      },
+      {
+        "field": "unknowns[3]",
+        "reason": "未说明字段不能夹带新数字或时间"
+      }
+    ],
+    "ok": false,
+    "refs": 130
+  }
+}
