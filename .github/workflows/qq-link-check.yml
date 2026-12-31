@@ -1,0 +1,50 @@
+name: QQ site link check
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        type: boolean
+        required: true
+        default: false
+permissions: {}
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && inputs.confirm && vars.DRY_RUN == 'false' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check one group text with the public site link
+        env:
+          QQBOT_APP_ID: ${{ secrets.QQBOT_APP_ID }}
+          QQBOT_CLIENT_SECRET: ${{ secrets.QQBOT_CLIENT_SECRET }}
+          QQBOT_TARGET_OPENID: ${{ secrets.QQBOT_TARGET_OPENID }}
+          QQBOT_TARGET_TYPE: ${{ vars.QQBOT_TARGET_TYPE || 'group' }}
+          QQBOT_SANDBOX: ${{ vars.QQBOT_SANDBOX || 'false' }}
+          DRY_RUN: ${{ vars.DRY_RUN }}
+        run: |
+          node --input-type=module <<'NODE'
+          const env = process.env;
+          const appId = env.QQBOT_APP_ID?.trim();
+          const clientSecret = env.QQBOT_CLIENT_SECRET?.trim();
+          const group = env.QQBOT_TARGET_OPENID?.trim();
+          if (env.DRY_RUN !== 'false' || env.QQBOT_SANDBOX !== 'false' ||
+              env.QQBOT_TARGET_TYPE !== 'group' || !appId || !clientSecret ||
+              !group || !/^[a-zA-Z0-9_-]+$/.test(group)) process.exit(1);
+          async function post(stage,url,body,headers={}) {
+            const r = await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),
+              headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)})
+              .catch(()=>{console.log(stage,'network error');process.exit(1)});
+            const data = await r.json().catch(()=>null);
+            const code = String(data?.code ?? 0);
+            console.log(stage,'HTTP',r.status,'code',/^\d{1,10}$/.test(code)?code:'unknown');
+            if (!r.ok || !data || code!=='0') process.exit(1);
+            return data;
+          }
+          const auth = await post('Auth','https://bots.qq.com/app/getAppAccessToken',{appId,clientSecret});
+          if (!auth.access_token) process.exit(1);
+          const content = '手游更新速报链接测试\n这是一条测试消息，没有新公告。\nhttps://qhlys.github.io/game-update-radar/';
+          const message = await post('Link test','https://api.sgroup.qq.com/v2/groups/'+group+'/messages',
+            {msg_type:0,content,msg_seq:1},{Authorization:'QQBot '+auth.access_token});
+          if (typeof message.id!=='string' || !message.id.trim()) process.exit(1);
+          console.log('QQ accepted the linked message with a message ID');
+          NODE
