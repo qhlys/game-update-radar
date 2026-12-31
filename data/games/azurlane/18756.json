@@ -1,92 +1,133 @@
 {
   "body": {
-    "fetchedAt": "2026-12-29T18:35:33.975+08:00",
+    "fetchedAt": "2026-12-31T10:44:18.851+08:00",
     "sourceName": "碧蓝航线WIKI（碧蓝海事局）",
     "sourceUrl": "https://wiki.biligame.com/blhx/2026%E5%B9%B412%E6%9C%8824%E6%97%A510%3A00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA"
   },
   "bodyStatus": "ready",
   "externalId": "18756",
+  "extracted": {
+    "balanceChanges": [],
+    "compensation": [
+      {
+        "name": "石油",
+        "qty": "×2000"
+      },
+      {
+        "name": "物资",
+        "qty": "×4000"
+      }
+    ],
+    "confidence": "high",
+    "events": [
+      {
+        "name": "铃音寄语"
+      },
+      {
+        "name": "港区时尚特刊：今天请坠入这场浪漫（下）"
+      },
+      {
+        "name": "冬日贺卡与心愿"
+      }
+    ],
+    "fixes": [],
+    "highlights": [],
+    "maintenance": {
+      "durationText": "6小时",
+      "end": "2026-12-24T16:00:00+08:00",
+      "start": "2026-12-24T10:00:00+08:00"
+    },
+    "qol": [],
+    "quotes": [
+      {
+        "field": "maintenance.start",
+        "quote": "将于12月24日10:00~16:00对以下港区进行为期6小时的改造建设"
+      },
+      {
+        "field": "maintenance.end",
+        "quote": "将于12月24日10:00~16:00对以下港区进行为期6小时的改造建设"
+      },
+      {
+        "field": "maintenance.durationText",
+        "quote": "将于12月24日10:00~16:00对以下港区进行为期6小时的改造建设"
+      },
+      {
+        "field": "tldr[0]",
+        "quote": "将于12月24日10:00~16:00对以下港区进行为期6小时的改造建设"
+      },
+      {
+        "field": "compensation[0].name",
+        "quote": "『改建补偿』\n石油×2000、物资×4000"
+      },
+      {
+        "field": "compensation[0].qty",
+        "quote": "『改建补偿』\n石油×2000、物资×4000"
+      },
+      {
+        "field": "compensation[1].name",
+        "quote": "『改建补偿』\n石油×2000、物资×4000"
+      },
+      {
+        "field": "compensation[1].qty",
+        "quote": "『改建补偿』\n石油×2000、物资×4000"
+      },
+      {
+        "field": "tldr[1]",
+        "quote": "『改建补偿』\n石油×2000、物资×4000"
+      },
+      {
+        "field": "tldr[2]",
+        "quote": "「约克城」将于本次维护后入住「宿舍计划」"
+      },
+      {
+        "field": "events[0].name",
+        "quote": "铃音寄语"
+      },
+      {
+        "field": "events[1].name",
+        "quote": "港区时尚特刊：今天请坠入这场浪漫（下）"
+      },
+      {
+        "field": "events[2].name",
+        "quote": "开启限时活动「冬日贺卡与心愿」"
+      }
+    ],
+    "tldr": [
+      "12月24日10:00~16:00 改建，为期6小时",
+      "改建补偿石油×2000、物资×4000",
+      "约克城将于本次维护后入住「宿舍计划」"
+    ],
+    "unknowns": [
+      "版本号",
+      "维护类型",
+      "涉及区服",
+      "「铃音寄语」开始时间",
+      "「铃音寄语」截止时间",
+      "「铃音寄语」奖励",
+      "「港区时尚特刊：今天请坠入这场浪漫（下）」开始时间",
+      "「港区时尚特刊：今天请坠入这场浪漫（下）」截止时间",
+      "「港区时尚特刊：今天请坠入这场浪漫（下）」奖励",
+      "「冬日贺卡与心愿」开始时间",
+      "「冬日贺卡与心愿」截止时间",
+      "「冬日贺卡与心愿」奖励"
+    ]
+  },
   "firstSeenAt": "2026-12-29T18:35:33.975+08:00",
   "gameId": "azurlane",
   "lastTryAt": "2026-12-29T18:35:33.975+08:00",
   "publishedAt": "2026-12-22T19:44:54+08:00",
-  "review": "needsReview",
+  "review": "ok",
   "schemaVersion": 1,
   "title": "2026维护公告（2026年12月24日10:00）",
   "tries": 1,
-  "updatedAt": "2026-12-29T18:35:33.975+08:00",
+  "updatedAt": "2026-12-31T10:44:18.851+08:00",
   "urls": {
     "bodySource": "https://wiki.biligame.com/blhx/2026%E5%B9%B412%E6%9C%8824%E6%97%A510%3A00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA",
     "official": "https://www.biligame.com/detail/?id=97"
   },
   "validation": {
-    "issues": [
-      {
-        "field": "maintenance.kind",
-        "reason": "事实或完整数字与该字段引用不符"
-      },
-      {
-        "field": "maintenance.note",
-        "reason": "事实或完整数字与该字段引用不符"
-      },
-      {
-        "field": "compensation[0].note",
-        "reason": "事实或完整数字与该字段引用不符"
-      },
-      {
-        "field": "compensation[1].note",
-        "reason": "事实或完整数字与该字段引用不符"
-      },
-      {
-        "field": "tldr[1]",
-        "reason": "事实或完整数字与该字段引用不符"
-      },
-      {
-        "field": "tldr[2]",
-        "reason": "事实或完整数字与该字段引用不符"
-      },
-      {
-        "field": "highlights[0].title",
-        "reason": "事实或完整数字与该字段引用不符"
-      },
-      {
-        "field": "events[0].note",
-        "reason": "事实或完整数字与该字段引用不符"
-      },
-      {
-        "field": "events[3].note",
-        "reason": "事实或完整数字与该字段引用不符"
-      },
-      {
-        "field": "events[0].end",
-        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
-      },
-      {
-        "field": "events[1].start",
-        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
-      },
-      {
-        "field": "events[2].start",
-        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
-      },
-      {
-        "field": "events[3].start",
-        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
-      },
-      {
-        "field": "events[3].end",
-        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
-      },
-      {
-        "field": "events[5].start",
-        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
-      },
-      {
-        "field": "events[5].end",
-        "reason": "时间无效、日期不明确或超出发布日前 30 天至后 180 天"
-      }
-    ],
-    "ok": false,
-    "refs": 58
+    "issues": [],
+    "ok": true,
+    "refs": 13
   }
 }
