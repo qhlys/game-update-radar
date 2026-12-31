@@ -41,6 +41,8 @@ it('轮询和静态站分别使用 Node 20 与 npm ci，轮询不运行 probe',(
   const step = steps.find(s=>s.id==='pipeline')!;
   expect(step.run).toContain('npm run pipeline -- --live --game "$GAME"');
   expect(step.env).not.toHaveProperty('PAT_TOKEN');
+  expect(step.env?.SITE_URL).toContain('vars.SITE_URL');
+  expect(step.env?.SITE_URL).toContain('github.io');
   expect(workflow('poll')).not.toContain('npm run probe');
 });
 

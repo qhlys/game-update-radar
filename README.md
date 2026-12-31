@@ -145,9 +145,9 @@ npm run push:qqbot -- --record azurlane:18756
 ### 发送与排错
 
 - 管线每轮创建一次 `createPushSession()`，把新发现的 pending 记录和完成抽取的记录分阶段交给返回的函数。每阶段合并多条通知，超出 600 字容量的公告留待下轮，未包含的记录不记成功。每轮现取 token，仅在内存中缓存。正式发送缺少配置时返回 skipped。
-- 只有标题明确给出维护开始时间才发简讯。简讯和超时通知使用 pushedFlashAt，摘要和补发使用 pushedDigestAt，提醒使用 remindedAt。同游戏同 ID 的修订沿用原有标记。QQ 仅使用 msg_type=0，始终移除链接、Markdown 标记和 emoji，忽略 QQBOT_INCLUDE_URL。
+- 只有标题明确给出维护开始时间才发简讯。简讯和超时通知使用 pushedFlashAt，摘要和补发使用 pushedDigestAt，提醒使用 remindedAt。同游戏同 ID 的修订沿用原有标记。QQ 仅使用 msg_type=0，移除正文中的链接、Markdown 标记和 emoji，再单独附上 SITE_URL 指定的 HTTPS 站点首页。轮询默认使用仓库的 GitHub Pages 地址。收到 40054010 时移除链接重试一次。
 - 失败增加 failCount，成功后清零。40034105 提示群主开通主动发言，permissionFails 达三轮后停止自动尝试。退群或下线时以 blockedCode 标记，检查群成员或机器人状态后可手动补推。禁言留待下轮，频控退避 30 秒，服务异常或超时退避 2 秒，重发至多一次。其他错误与动作见规格书第 4.5 节。
-- 若 Actions 出口 IP 被白名单拒绝，先核查开发设置。仅限自用且未上线的机器人可按平台允许的选项调整限制。必须保留白名单时，在已授权固定 IP 主机上执行补推命令。QQ 消息不含链接，站点通过收藏或 RSS 访问。
+- 若 Actions 出口 IP 被白名单拒绝，先核查开发设置。仅限自用且未上线的机器人可按平台允许的选项调整限制。必须保留白名单时，在已授权固定 IP 主机上执行补推命令。
 
 ## 测试边界
 

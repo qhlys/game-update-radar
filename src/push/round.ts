@@ -95,7 +95,7 @@ async function run(records:readonly UpdateRecord[],options:RoundOptions,manual:b
     const result:DispatchResult = {status:'skipped',reason:'没有符合推送条件的公告'};
     return {result,skipped,keys:[] as RecordKey[]};
   }
-  const {message,count} = batch(candidates.map(c => c.message));
+  const {message,count} = batch(candidates.map(c => c.message),config.SITE_URL);
   for (const item of candidates.slice(count)) skip(item.key,'合并消息达到长度限制，延后处理');
   const included = candidates.slice(0,count);
   const keys = included.map(c => c.key);

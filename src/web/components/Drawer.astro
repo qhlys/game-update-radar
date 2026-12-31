@@ -2,7 +2,7 @@
 import { games } from '../../config/games';
 import { previewMessage } from '../lib/preview';
 import type { Entry } from '../lib/site';
-interface Props { entries: Entry[] }
+interface Props { entries: Entry[]; siteUrl:string }
 const entries = Astro.props.entries.filter(e => e.status === 'checked' && e.facts).slice(0,3);
 ---
 <dialog id="push" class="drawer" aria-labelledby="drawer-title">
@@ -10,10 +10,10 @@ const entries = Astro.props.entries.filter(e => e.status === 'checked' && e.fact
     <h2 id="drawer-title">推送预览</h2>
     <form method="dialog"><button class="btn" autofocus>关闭</button></form>
   </div>
-  <p class="drawer-note">标题写明维护开始时间时，先发送简讯。正文核对通过后可补发摘要。QQ 消息仅含纯文本，不附链接。</p>
+  <p class="drawer-note">标题写明维护开始时间时，先发送简讯。正文核对通过后可补发摘要。消息末尾附速报站地址。若 QQ 拒绝链接，将重试发送无链接版本。</p>
   {entries.map(entry => <section class="msg">
     <h3>QQ 官方机器人 · {games[entry.gameId].name} · 摘要</h3>
-    <pre>{previewMessage(entry)}</pre>
+    <pre>{previewMessage(entry,Astro.props.siteUrl)}</pre>
   </section>)}
   {!entries.length && <p class="none">目前没有已核对的公告可供预览。</p>}
   <p class="drawer-note">这里只展示消息样式，不会发送消息。</p>

@@ -26,6 +26,25 @@ type Identity = Pick<UpdateRecord,'gameId'|'externalId'|'title'>;
 const name = (id:GameId) => '【'+games[id].name+'】';
 const line = (s:string) => plainText(s).replace(/\n/g,' ');
 const footer = '速报站已更新。';
+// 只在正文清洗完毕后附加部署地址。公告、模型和调用方的 url 字段均不能指定链接。
+export function siteSuffix(site?:string) {
+  if (!site || !URL.canParse(site)) return '';
+  const url = new URL(site);
+  if (url.protocol!=='https:' || url.username || url.password || url.search || url.hash ||
+      !url.hostname.includes('.') || !/^\/[a-zA-Z0-9./-]*$/.test(url.pathname)) return '';
+  url.pathname = url.pathname.replace(/\/+$/,'')+'/';
+  return url.href.length<=180 ? '\n手游更新速报\n'+url.href : '';
+}
+
+export function qqText(input:string,site?:string) {
+  const clean = plainText(input);
+  if (!clean) return '';
+  const suffix = siteSuffix(site);
+  if (!suffix) return limit(clean,600);
+  const body = clean.endsWith(footer) ? clean.slice(0,-footer.length).trimEnd() : clean;
+  return limit(body,600-suffix.length)+suffix;
+}
+
 function finish(parts:string[],last=footer) {
   return limit(parts.filter(Boolean).join('\n'),599-last.length)+'\n'+last;
 }
@@ -72,15 +91,18 @@ export function renderMessage(row:UpdateRecord, kind:Exclude<PushMessage['kind']
 }
 
 // 单轮只发一个包。过多时延后其余公告，绝不为未出现在正文里的条目记成功。
-export function batch(messages:PushMessage[]) {
+export function batch(messages:PushMessage[],site?:string) {
   if (!messages.length) throw new Error('没有可合并的消息');
   if (messages.length === 1) return {message:messages[0]!,count:1};
+  const budget = 600-siteSuffix(site).length;
   const lines:string[] = [];
   for (const message of messages) {
-    const summary = message.text.split('\n').slice(0,2).join('：');
-    const next = limit(summary,120);
+    const parts = message.text.split('\n').filter(s=>s!==footer);
+    const summary = parts.slice(0,2).join('：');
+    const point = parts.slice(2).find(s=>/^\d+\. /.test(s) && !/补偿|\d[:：]\d/.test(s));
+    const next = limit(summary,120)+(point ? '。'+point.replace(/^\d+\. /,'') : '');
     const text = ['本次 '+(lines.length+1)+' 条更新',...lines,next,footer].join('\n');
-    if (text.length > 600) break;
+    if (text.length > budget) break;
     lines.push(next);
   }
   const text = ['本次 '+lines.length+' 条更新',...lines,footer].join('\n');

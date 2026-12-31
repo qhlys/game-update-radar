@@ -87,6 +87,7 @@ describe('QQ 纯文本预览', () => {
     expect(msg).toContain('12月24日10:00–16:00');
     expect(previewMessage(ap)).toContain('维护补偿秘虹晶×300');
     expect(msg.endsWith('速报站已更新。')).toBe(true);
+    expect(previewMessage(az,'https://site.example/radar')).toMatch(/手游更新速报\nhttps:\/\/site\.example\/radar\/$/);
   });
 
   it('清除链接、表情与格式字符，限制标题与摘要长度', () => {

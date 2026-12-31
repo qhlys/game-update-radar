@@ -82,7 +82,7 @@ const tabs = [
       <section class="side-box">
         <h2>订阅与推送</h2>
         <p><a href={root+'rss.xml'}>RSS 订阅</a>，收录最近 30 条公告。</p>
-        <p>QQ 官方机器人可向群聊或单聊发送纯文本速报，消息不含链接。</p>
+        <p>QQ 官方机器人可向群聊或单聊发送纯文本速报，附速报站地址。</p>
         <button class="btn" type="button" data-open aria-controls="push" aria-haspopup="dialog">查看推送消息样式</button>
       </section>
       <section class="side-box">
@@ -101,6 +101,6 @@ const tabs = [
     <div class="wrap"><span>{name} · {site.sample ? '真实公告离线样本' : '官方公告整理'} · 时间均为北京时间</span>
       <span>数据来源：游戏官网、碧蓝航线 WIKI、B 站官方专栏</span></div>
   </footer>
-  <Drawer entries={site.entries} />
+  <Drawer entries={site.entries} siteUrl={site.url} />
 </body>
 </html>

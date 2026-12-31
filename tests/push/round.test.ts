@@ -97,6 +97,20 @@ it('未通过、待核对、低置信和同键最后一次修订的无效项均�
   expect(await m.state()).toEqual({});
 });
 
+it('合并摘要只在末尾附一次站点地址，并保留两款游戏各自的更新要点',async()=>{
+  const m = await setup(auth,sent);
+  const site = 'https://qhlys.github.io/game-update-radar/';
+  m.config.SITE_URL = site;
+  const round = await pushRound([az,ap],m);
+  expect(round.keys).toHaveLength(2);
+  const content = m.body(1).content;
+  expect(content).toContain('约克城');
+  expect(content).toContain('源千代');
+  expect(content.match(/https:/g)).toHaveLength(1);
+  expect(content.endsWith('\n'+site)).toBe(true);
+  expect(content.length).toBeLessThanOrEqual(600);
+});
+
 it('同轮合并，按游戏和 ID 独立标记，不包含待核对内容',async () => {
   const m = await setup(auth,sent);
   const result = await pushRound([az,{...ap,externalId:az.externalId},{...ap,review:'needsReview'}],m);
@@ -185,7 +199,7 @@ it('DRY_RUN 保留已有状态文件的每个字节，缺配置时也不推送',
   expect(m.fetch).not.toHaveBeenCalled();
 });
 
-it('所有模板满足 600 字、纯文本、无 URL，保留时间范围及补偿',() => {
+it('附加站点前所有模板满足 600 字、纯文本、无 URL，保留时间范围及补偿',() => {
   const messages = [renderMessage(pending,'flash')!,renderMessage(degraded,'flash')!,
     renderMessage(az,'digest')!,renderMessage(az,'followup')!,renderMessage(az,'reminder')!];
   messages.push(batch(messages).message);

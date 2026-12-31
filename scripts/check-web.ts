@@ -7,6 +7,8 @@ import { games, GameIdSchema } from '../src/config/games';
 import { readSite } from '../src/web/lib/data';
 import { pathFor, statusName } from '../src/web/lib/site';
 
+import { siteSuffix } from '../src/push/templates';
+
 const site = readSite();
 const base = new URL(site.url).pathname;
 const read = (file:string) => readFileSync(join('dist',file),'utf8');
@@ -19,7 +21,9 @@ const html = (path:string) => {
   assert.equal($('dialog#push').length,1);
   $('dialog pre').each((_,node) => {
     const text = $(node).text();
-    assert.doesNotMatch(text,/https?:\/\/|www\.|[*#_\x60~]|\p{Extended_Pictographic}/iu);
+    const suffix = siteSuffix(site.url);
+    assert.ok(text.endsWith(suffix));
+    assert.doesNotMatch(text.slice(0,text.length-suffix.length),/https?:\/\/|www\.|[*#_\x60~]|\p{Extended_Pictographic}/iu);
     assert.ok([...text].length <= 600);
   });
   return $;

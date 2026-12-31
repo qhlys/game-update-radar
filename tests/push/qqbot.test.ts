@@ -24,6 +24,32 @@ it('群聊主动纯文本，进程内序号递增，每次运行独立取凭证'
   expect(m.logs()).not.toMatch(/mock-auth|mock-only-secret|mock-openid/);
 });
 
+it('仅附加受信站点，URL 被拒时只重试一次原始纯文本',async()=>{
+  const m = mock(auth,{code:40054010},sent);
+  const site = 'https://site.example/updates';
+  const result = await sendQQBot({...text,text:text.text+' https://evil.example/a',url:'https://other.example/'},
+    {...m.config,SITE_URL:site},m);
+  expect(result.ok).toBe(true);
+  expect(m.body(1).content).toBe(text.text+'\n手游更新速报\n'+site+'/');
+  expect(m.body(2).content).toBe(text.text);
+  expect(m.fetch).toHaveBeenCalledTimes(3);
+});
+
+it('演练保留完整链接并限制总长度，拒绝含凭证、参数和非 HTTPS 的地址',async()=>{
+  const m = mock();
+  for (const site of ['https://site.example/sub/','https://user@site.example/','https://site.example/?token=a',
+    'http://site.example/','https://site.example/#fragment']) {
+    const result = await createQQBot({...m.config,DRY_RUN:true,SITE_URL:site},m)
+      .dispatch({...text,text:'测'.repeat(700)});
+    if (result.status!=='dry-run') throw Error('未演练');
+    const content = result.payload.content;
+    expect(content.length).toBeLessThanOrEqual(600);
+    if (site.endsWith('/sub/')) expect(content.endsWith(site)).toBe(true);
+    else expect(content).not.toContain('site.example');
+  }
+  expect(m.fetch).not.toHaveBeenCalled();
+});
+
 it('单聊沙箱只更换 API 和目标路径', async () => {
   const m = mock(auth,sent);
   await sendQQBot(text,loadEnv({...env,QQBOT_SANDBOX:'true',QQBOT_TARGET_TYPE:'user'}),m);

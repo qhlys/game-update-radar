@@ -77,6 +77,7 @@ jobs:
           QQBOT_TARGET_OPENID: ${{ secrets.QQBOT_TARGET_OPENID }}
           QQBOT_TARGET_TYPE: ${{ vars.QQBOT_TARGET_TYPE || 'group' }}
           QQBOT_SANDBOX: ${{ vars.QQBOT_SANDBOX || 'false' }}
+          SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
           PUSH_FOLLOWUP: ${{ vars.PUSH_FOLLOWUP || 'true' }}
           PUSH_REMINDER: ${{ vars.PUSH_REMINDER || 'false' }}
         run: npm run pipeline -- --live --game "$GAME"

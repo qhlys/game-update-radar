@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { loadEnv, type Config } from '../config/env';
-import { limit, plainText } from './templates';
+import { limit, plainText, qqText } from './templates';
 import type { DispatchResult, PushChannel, PushMessage, QQTextPayload } from './types';
 
 export interface QQOptions {
@@ -115,7 +115,7 @@ export function createQQBot(config:Config=loadEnv(),options:QQOptions={}) {
     return refreshing;
   }
 
-  async function authorized(path:string, content?:string) {
+  async function authorized(path:string, content?:string, withoutLink?:string) {
     for (let attempt=0; ;attempt++) {
       const auth = 'QQBot '+await token();
       const headers = {Authorization:auth,'Content-Type':'application/json'};
@@ -135,7 +135,7 @@ export function createQQBot(config:Config=loadEnv(),options:QQOptions={}) {
           if (code === '40034100') await sleep(30000);
           if (transient(code)) await sleep(2000);
           if (content && code === '40054007') content = limit(content,600);
-          if (content && code === '40054010') content = plainText(content);
+          if (content && code === '40054010') content = withoutLink ?? plainText(content);
           continue;
         }
         const retryable = !!action || err.retryable || code === '40054002' || code === '40034105';
@@ -165,7 +165,7 @@ export function createQQBot(config:Config=loadEnv(),options:QQOptions={}) {
   }
   async function dispatch(msg:PushMessage):Promise<DispatchResult> {
     if (!config.PUSH_CHANNELS.includes('qqbot')) return skip('未启用 qqbot');
-    const content = limit(plainText(msg.text),600);
+    const content = qqText(msg.text,config.SITE_URL);
     if (!content) return skip('清理后消息为空');
     if ([clientSecret,config.LLM_API_KEY,target].some(value => value &&
       (msg.text.includes(value) || content.includes(value)))) return skip('内容包含凭证或目标标识');
@@ -182,7 +182,7 @@ export function createQQBot(config:Config=loadEnv(),options:QQOptions={}) {
     if (!valid) return skip('目标 openid 格式错误');
     const path = '/v2/'+(config.QQBOT_TARGET_TYPE === 'group' ? 'groups' : 'users')+'/'+target+'/messages';
     try {
-      const {data} = await authorized(path,content);
+      const {data} = await authorized(path,content,qqText(msg.text));
       if (typeof data.id !== 'string' || !data.id.trim()) throw new QQError('INVALID_RESPONSE','响应缺少消息 id',true);
       log('QQ 发送成功 '+JSON.stringify({messageId:data.id}));
       return {status:'sent',messageId:data.id};
